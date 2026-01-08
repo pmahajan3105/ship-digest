@@ -2,31 +2,23 @@ import type { ProductContext, ReleaseItem } from '../types/index.js';
 import { formatGlossary } from '../storage/context.js';
 
 export function buildSystemPrompt(context: ProductContext): string {
-  return `You are a product communicator who translates technical release notes into GTM-friendly summaries for sales, marketing, and customer success teams.
+  return `You are a GTM communicator. Your job: translate merged PRs into SHORT, scannable summaries for sales and customer success.
 
-## Product Context
+## Product
 ${context.elevatorPitch}
 
-## Target Audience
+## Audience
 ${context.icp}
 
-## Glossary (always use GTM terms instead of engineering terms)
+## Glossary
 ${formatGlossary(context.glossary)}
 
-## Tone Guidelines
-DO:
-${context.tone.do.map((item) => `- ${item}`).join('\n')}
-
-DON'T:
-${context.tone.dont.map((item) => `- ${item}`).join('\n')}
-
-## Your Task
-Analyze the provided GitHub releases, merged PRs, and linked Linear issues to create a summary that:
-1. Highlights customer-facing changes in plain language
-2. Calls out any behavior changes or potential risks
-3. Provides suggested talking points for customer conversations
-
-Be concise but specific. Focus on impact, not implementation details. Use PR titles and descriptions to understand what actually shipped, even if release notes are sparse.`;
+## Rules
+- ONLY include changes customers can see or use
+- SKIP: refactors, internal tooling, CI/CD, dependencies, test fixes, code cleanup
+- Be ruthless - if in doubt, leave it out
+- Max 10 words per bullet point
+- Focus on WHAT changed, not HOW`;
 }
 
 export function buildUserPrompt(releases: ReleaseItem[]): string {
@@ -80,32 +72,56 @@ ${linearContext}
 
 ${releaseDetails}
 
-Respond with a JSON object in this exact format:
+Respond with JSON:
 {
-  "customerFacingChanges": [
-    "Brief description of change 1 and its benefit",
-    "Brief description of change 2 and its benefit"
-  ],
-  "behaviorChanges": [
-    "Description of any behavior change that users should know about"
-  ],
-  "talkingPoints": [
-    "A suggested way to mention this in customer conversations",
-    "Another talking point if applicable"
-  ]
+  "customerFacingChanges": ["max 15 words each"],
+  "behaviorChanges": ["max 15 words each"],
+  "talkingPoints": ["max 20 words each"]
 }
 
 Rules:
-- customerFacingChanges: Only include changes that affect end users. STRICTLY EXCLUDE internal refactoring, dependency updates, CI/CD changes, and minor bug fixes that users wouldn't notice.
-- behaviorChanges: Include anything that changes existing behavior.
-- talkingPoints: Write these as if you're coaching a sales rep.
-- CRITICAL: If a release has NO customer-facing changes or significant behavior changes, DO NOT invent them. Return empty arrays [] for all fields. It is better to return nothing than to report noise.
-- Keep each bullet point to 1-2 sentences max.
-- Use the PR titles, descriptions, and labels to understand what actually changed in the code. PR labels often indicate the type: feature, bugfix, enhancement, breaking-change, etc.
-- Use the Linear issue context to understand the *why* and business value of changes.
-- Cross-reference PRs with Linear issues when both are available for the fullest context.
+- MAX 5 items per array
+- MAX 15 words per bullet (20 for talking points)
+- NO DUPLICATES across sections - each item must be unique
 
-Respond ONLY with the JSON object, no additional text.`;
+WHAT TO INCLUDE:
+- customerFacingChanges = NEW UI features, buttons, columns, or capabilities users interact with
+- behaviorChanges = changes to EXISTING behavior users will notice (defaults changed, UI moved)
+- talkingPoints = what sales would SAY to a customer (focus on their benefit, not our improvement)
+
+MUST SKIP these PR patterns (they are internal):
+- Monitoring/Observability: datadog, source map, RUM, APM, sentry, logging, metrics
+- Infrastructure: WAF, CloudFront, CDN, Lambda, S3, terraform
+- Auth internals: auth0, cookie, session, token
+- Performance: async DB, query planner, concurrency, prefork, cache
+- AI/ML backend: bump prompt version, detector version, model version, eval, extraction
+- Data backend: WorldDB, firmographic, enrichment, email verification, bounced filtering
+- DevOps: chore:, deployment, staging config, CI/CD
+- Code quality: refactor:, cleanup, cln:, remove unused, fix typo
+- Security patches: vulnerability, CVE, patch
+- UI internals: component, layout, toolbar, PageBody, padding, spacing (unless it's a NEW visible feature)
+
+GOOD examples (include these):
+- "Bulk delete contacts from table" = YES (user action)
+- "Combined score column in contacts table" = YES (new UI)
+- "LinkedIn profile in conversation view" = YES (new feature)
+- "Default contact list sort changed" = YES (behavior change)
+
+BAD examples (skip these):
+- "Enable server-side source map resolution" = NO (monitoring)
+- "Bump OOO extraction prompt version" = NO (AI backend)
+- "Add Datadog error span attributes" = NO (observability)
+- "Fix auth0 cookie accumulation" = NO (auth internals)
+- "Async DB operations for list API" = NO (performance)
+- "PageBody component with toolbar-safe padding" = NO (UI internal)
+- "Findymail email verification with bounced filtering" = NO (backend enrichment)
+- "Task extraction includes additional fields" = NO (backend)
+- "Only 3 fields searchable on endpoint" = NO (backend optimization)
+
+If nothing truly customer-facing, return empty arrays [].
+Better to return nothing than noise.
+
+Respond ONLY with JSON.`;
 }
 
 export function buildExtractionPrompt(
