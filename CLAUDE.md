@@ -1,16 +1,22 @@
 # Ship Digest
 
-A daily GTM-friendly Slack digest generator that summarizes GitHub Releases using Claude AI.
+A daily GTM-friendly Slack digest generator that summarizes merged PRs using Claude AI.
 
 ## What This Project Does
 
-1. Fetches GitHub Releases from specified repos (last 24h)
-2. Fetches PRs merged between release tags for richer context
-3. Fetches linked Linear issues for business context (optional)
-4. Uses Claude to generate customer-friendly summaries
-5. Posts formatted digest to Slack via webhook
-6. Stores history in Turso (cloud SQLite)
-7. Learns new glossary terms and modules from releases
+1. Fetches PRs merged to main branch (last 24h by default)
+2. Extracts Linear issue keys from PR titles/bodies for business context
+3. Uses Claude to generate customer-friendly summaries (filters out internal changes)
+4. Posts formatted digest to Slack via webhook
+5. Stores history in Turso (cloud SQLite)
+6. Learns new glossary terms and modules from PRs
+
+## Current Configuration
+
+- **GitHub Org**: monacoinc
+- **Primary Repo**: monaco
+- **Linear Integration**: Enabled (IRW-* issue keys)
+- **Slack Format**: "Shipped Yesterday (Jan 7, 2026)" with bullets
 
 ## Tech Stack
 
@@ -40,11 +46,11 @@ src/
 
 | File | Purpose |
 |------|---------|
-| `src/pipeline.ts` | Main flow: fetch → enrich → summarize → learn → post → save |
-| `src/github/prs.ts` | Fetch PRs merged between release tags |
-| `src/github/releases.ts` | Fetch GitHub releases from org repos |
-| `src/linear/client.ts` | Fetch Linear issues by identifier |
-| `src/llm/prompts.ts` | Claude system/user prompts |
+| `src/pipeline.ts` | Main flow: fetch PRs → enrich → summarize → learn → post → save |
+| `src/github/pulls.ts` | Fetch PRs merged to default branch |
+| `src/github/releases.ts` | Fetch GitHub releases (legacy, not primary) |
+| `src/linear/client.ts` | Fetch Linear issues by identifier (e.g., IRW-123) |
+| `src/llm/prompts.ts` | Claude system/user prompts with filtering rules |
 | `src/llm/summarizer.ts` | Calls Claude API, parses response |
 | `src/llm/learner.ts` | Extracts new glossary terms and modules |
 | `src/slack/blocks.ts` | Slack Block Kit message formatting |
@@ -109,25 +115,51 @@ Schema auto-initializes on first run.
 ## Pipeline Flow
 
 1. Connect to Turso, init schema
-2. Fetch releases from GitHub (filter by `published_at`)
-3. Fetch PRs merged between release tags (enrichment)
-4. Fetch linked Linear issues if `LINEAR_API_KEY` set (enrichment)
+2. Fetch PRs merged to main in time window (default 24h)
+3. Group PRs by repo, extract Linear issue keys from PR titles/bodies
+4. Fetch linked Linear issues if `LINEAR_API_KEY` set
 5. Load product context (static from JSON + dynamic from DB)
-6. Generate digest via Claude (may return empty if no significant changes)
-7. If empty → exit without posting
-8. Post to Slack with Block Kit formatting
-9. Extract learnings (new terms/modules) from releases
-10. Save digest, releases, and learnings to Turso
+6. Detect modules from PR content
+7. Generate digest via Claude (filters out internal changes)
+8. If empty → exit without posting
+9. Post to Slack with Block Kit formatting
+10. Extract learnings (new terms/modules) from PRs
+11. Save digest and learnings to Turso
 
 ## Important Behaviors
 
-- **Noise filtering**: Claude returns empty arrays for trivial releases (deps, CI, refactoring). Pipeline skips Slack post if nothing significant.
-- **PR intelligence**: Even with sparse release notes, PRs between tags provide rich context for Claude.
-- **Linear integration**: Links like `ENG-123` in release notes are resolved to full issue details.
+- **Noise filtering**: Claude filters out internal PRs and returns empty arrays if nothing customer-facing. Pipeline skips Slack post if nothing significant.
+- **Linear integration**: Issue keys like `IRW-123` in PR titles/bodies are resolved to full Linear issue details.
 - **Dynamic learning**: Claude extracts new glossary terms and modules, saved to DB for future runs.
 - **Retry logic**: Claude and Slack calls retry 3x with exponential backoff.
 - **Batch operations**: DB inserts are batched for efficiency.
 - **Dry run**: Set `DRY_RUN=true` to test without posting to Slack.
+
+## Prompt Filtering Rules
+
+The prompt in `src/llm/prompts.ts` has explicit rules to filter internal changes:
+
+**SKIP these PR patterns:**
+- Monitoring: datadog, source map, RUM, APM, sentry, logging, metrics
+- Infrastructure: WAF, CloudFront, CDN, Lambda, S3, terraform
+- Auth internals: auth0, cookie, session, token
+- Performance: async DB, query planner, concurrency, cache
+- AI/ML backend: bump prompt version, detector version, model version
+- Data backend: WorldDB, firmographic, enrichment, email verification
+- DevOps: chore:, deployment, staging config, CI/CD
+- Code quality: refactor:, cleanup, cln:, remove unused
+- Security patches: vulnerability, CVE, patch
+- UI internals: component, layout, toolbar, PageBody, padding
+
+**INCLUDE these:**
+- New UI features, buttons, columns users interact with
+- Behavior changes users would notice (defaults changed, UI moved)
+- Bulk actions (delete, update) users can perform
+
+**Output limits:**
+- Max 5 items per section
+- Max 15 words per bullet (20 for talking points)
+- No duplicates across sections
 
 ## Deployment
 
