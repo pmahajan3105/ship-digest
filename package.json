@@ -21,6 +21,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.39.0",
     "@libsql/client": "^0.10.0",
+    "@linear/sdk": "^69.0.0",
     "@octokit/rest": "^21.0.0",
     "@sqlitecloud/drivers": "^1.0.715",
     "date-fns": "^3.6.0",

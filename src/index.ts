@@ -25,7 +25,7 @@ function loadConfig(): Config {
     anthropicApiKey: process.env.ANTHROPIC_API_KEY!,
     slackWebhookUrl: process.env.SLACK_WEBHOOK_URL!,
     githubOrg: process.env.GITHUB_ORG!,
-    repos: process.env.GITHUB_REPOS!.split(',').map((r) => r.trim()),
+    repos: process.env.GITHUB_REPOS!.split(',').map((r) => r.trim()).filter((r) => r.length > 0),
     digestWindowHours: parseInt(process.env.DIGEST_WINDOW_HOURS || '24', 10),
     dryRun: process.env.DRY_RUN === 'true',
     tursoDbUrl: process.env.TURSO_DATABASE_URL!,

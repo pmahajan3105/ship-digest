@@ -60,6 +60,17 @@ export function buildSlackBlocks(digest: Digest): SlackBlock[] {
     });
   }
 
+  // Modules (optional - only shown if modules were detected)
+  if (digest.modules && digest.modules.length > 0) {
+    blocks.push({
+      type: 'section',
+      text: {
+        type: 'mrkdwn',
+        text: `*Feature Areas:* ${digest.modules.join(', ')}`,
+      },
+    });
+  }
+
   // Divider
   blocks.push({ type: 'divider' });
 

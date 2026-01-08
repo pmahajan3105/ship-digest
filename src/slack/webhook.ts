@@ -11,6 +11,17 @@ export async function postToSlack(
   digest: Digest,
   webhookUrl: string
 ): Promise<SlackResponse> {
+  // Validate webhook URL
+  if (!webhookUrl || typeof webhookUrl !== 'string') {
+    return { ok: false, error: 'Webhook URL is required' };
+  }
+
+  try {
+    new URL(webhookUrl);
+  } catch {
+    return { ok: false, error: `Invalid webhook URL: ${webhookUrl}` };
+  }
+
   const payload = buildSlackPayload(digest);
 
   let attempts = 0;

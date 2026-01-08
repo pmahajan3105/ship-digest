@@ -4,6 +4,7 @@ export interface Digest {
   customerFacingChanges: string[];
   behaviorChanges: string[];
   talkingPoints: string[];
+  modules?: string[];
   releases: {
     repo: string;
     tag: string;

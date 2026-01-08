@@ -27,7 +27,7 @@ export async function generateDigest(
   while (attempts < maxAttempts) {
     try {
       const response = await anthropic.messages.create({
-        model: 'claude-sonnet-4-20250514',
+        model: 'claude-haiku-4-5-20251001',
         max_tokens: 2048,
         system: systemPrompt,
         messages: [
@@ -38,6 +38,9 @@ export async function generateDigest(
         ],
       });
 
+      if (!response.content || response.content.length === 0) {
+        throw new Error('Claude returned empty response');
+      }
       const content = response.content[0];
       if (content.type !== 'text') {
         throw new Error('Unexpected response type from Claude');
@@ -45,12 +48,18 @@ export async function generateDigest(
 
       const summary = parseSummaryResponse(content.text);
 
+      // Aggregate unique modules from all releases (optional)
+      const allModules = releases
+        .flatMap((r) => r.detectedModules || [])
+        .filter((mod, idx, arr) => arr.indexOf(mod) === idx);
+
       return {
         id: uuidv4(),
         date: format(new Date(), 'yyyy-MM-dd'),
         customerFacingChanges: summary.customerFacingChanges,
         behaviorChanges: summary.behaviorChanges,
         talkingPoints: summary.talkingPoints,
+        modules: allModules.length > 0 ? allModules : undefined,
         releases: releases.map((r) => ({
           repo: r.repo,
           tag: r.tagName,

@@ -42,26 +42,27 @@ This approach ensures:
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🚀 Shipped Today (Jan 7, 2026)
+Shipped Today (Jan 7, 2026)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-📦 Customer-Facing Changes
+Customer-Facing Changes
 • Users can now export reports to PDF format
 • Dashboard loading time improved by 40%
 • New "Quick Actions" menu in the toolbar
 
-⚠️ Behavior Changes
+Behavior Changes
 • CSV exports now include headers by default
 • Session timeout extended from 30min to 2hr
 
-💬 Talking Points
-• "We just shipped PDF exports - great for
+Talking Points
+> "We just shipped PDF exports - great for
    customers who share reports with stakeholders"
-• "Performance improvements mean faster workflows"
+> "Performance improvements mean faster workflows"
 
-🔗 Release Details
-• billing-service v2.4.0 → [View Release]
-• dashboard v1.12.0 → [View Release]
+Feature Areas: Billing, Dashboard
+
+─────────────────────────────────────
+3 releases analyzed
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
@@ -88,12 +89,19 @@ Product and PM can update `config/product.json` to improve summary quality over 
 | **Coverage** | % of customer-facing releases included | 100% |
 | **Accuracy** | Feedback score on summary quality | >4/5 |
 
+## Now Included (v1.1)
+
+The following features have been added:
+
+- **Linear issue integration** - Links like `ENG-123` in release notes are resolved to full issue details
+- **PR-level detail** - PRs merged between release tags provide rich context even with sparse notes
+- **Dynamic learning** - System learns new glossary terms and modules from releases
+
 ## Out of Scope (v1)
 
 The following are explicitly **not** included in v1:
 
-- Linear/Jira issue integration
-- PR-level detail and commit history
+- Jira issue integration
 - Real-time notifications (webhook-triggered)
 - Multi-channel routing (different digests per team)
 - Feedback capture automation from Slack reactions
@@ -105,8 +113,10 @@ These may be considered for v2 based on adoption and feedback.
 
 1. Add the Slack webhook URL for your desired channel
 2. Configure which GitHub repos to track
-3. Update `config/product.json` with your product context
-4. Run the digest manually to test, then enable scheduled runs
+3. Ensure GitHub token has `repo` and `pull_requests:read` scopes
+4. (Optional) Add `LINEAR_API_KEY` to enable Linear issue integration
+5. Update `config/product.json` with your product context
+6. Run the digest manually to test, then enable scheduled runs
 
 ## Feedback
 
