@@ -48,7 +48,7 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
-          GITHUB_ORG: ${{ vars.GITHUB_ORG }}
-          GITHUB_REPOS: ${{ vars.GITHUB_REPOS }}
+          GITHUB_ORG: ${{ vars.TARGET_ORG }}
+          GITHUB_REPOS: ${{ vars.TARGET_REPOS }}
           DIGEST_WINDOW_HOURS: ${{ inputs.window_hours || '24' }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
