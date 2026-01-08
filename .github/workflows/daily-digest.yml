@@ -1,0 +1,54 @@
+name: Daily Ship Digest
+
+on:
+  schedule:
+    # Run at 5 PM UTC (9 AM PT / 12 PM ET) on weekdays
+    - cron: '0 17 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run in dry-run mode (skip Slack posting)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+      window_hours:
+        description: 'Time window in hours to look for releases'
+        required: false
+        default: '24'
+        type: string
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build TypeScript
+        run: npm run build
+
+      - name: Run Ship Digest
+        run: npm start
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          GITHUB_ORG: ${{ vars.GITHUB_ORG }}
+          GITHUB_REPOS: ${{ vars.GITHUB_REPOS }}
+          DIGEST_WINDOW_HOURS: ${{ inputs.window_hours || '24' }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}

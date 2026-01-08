@@ -1,0 +1,57 @@
+{
+  "elevatorPitch": "We help teams build better software by providing automated release communication tools.",
+  "icp": "Engineering and GTM teams at B2B SaaS companies who need to stay aligned on product releases.",
+  "modules": [
+    {
+      "name": "Core Platform",
+      "keywords": ["core", "platform", "infrastructure"],
+      "paths": ["src/core", "lib/"]
+    },
+    {
+      "name": "User Management",
+      "keywords": ["user", "auth", "login", "signup", "account"],
+      "paths": ["src/auth", "src/users"]
+    },
+    {
+      "name": "Billing & Subscriptions",
+      "keywords": ["billing", "payment", "subscription", "invoice", "stripe"],
+      "paths": ["src/billing", "src/payments"]
+    },
+    {
+      "name": "Integrations",
+      "keywords": ["integration", "webhook", "api", "oauth"],
+      "paths": ["src/integrations"]
+    },
+    {
+      "name": "Reporting & Analytics",
+      "keywords": ["report", "analytics", "dashboard", "metrics", "chart"],
+      "paths": ["src/analytics", "src/reports"]
+    }
+  ],
+  "glossary": {
+    "tenant": "workspace",
+    "ACL": "permissions",
+    "RBAC": "role-based access",
+    "webhook": "integration",
+    "cron": "scheduled task",
+    "migration": "database update",
+    "hotfix": "urgent fix",
+    "refactor": "code improvement",
+    "deprecate": "phase out",
+    "API": "developer interface"
+  },
+  "tone": {
+    "do": [
+      "Use active voice",
+      "Focus on customer benefits",
+      "Be specific about what changed",
+      "Use simple, clear language"
+    ],
+    "dont": [
+      "Use technical jargon without explanation",
+      "Say 'allows users to' (use 'enables' or 'lets you')",
+      "Be vague about impact",
+      "Use passive voice"
+    ]
+  }
+}
