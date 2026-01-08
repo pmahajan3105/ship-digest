@@ -5,15 +5,21 @@
 ```
 ┌─────────────────┐     ┌──────────────┐     ┌─────────────┐
 │  GitHub Repos   │────▶│  Digest CLI  │────▶│    Slack    │
-│  (Releases API) │     │  (Node.js)   │     │  (Webhook)  │
+│  (Merged PRs)   │     │  (Node.js)   │     │  (Webhook)  │
 └─────────────────┘     └──────┬───────┘     └─────────────┘
-                               │
-                    ┌──────────┴──────────┐
-                    ▼                     ▼
-             ┌──────────┐          ┌──────────┐
-             │  Claude  │          │  Turso   │
-             │   API    │          │ (SQLite) │
-             └──────────┘          └──────────┘
+        │                      │
+        │               ┌──────┴──────────┐
+        │               ▼                 ▼
+        │        ┌──────────┐      ┌──────────┐
+        │        │  Claude  │      │  Turso   │
+        │        │   API    │      │ (SQLite) │
+        │        └──────────┘      └──────────┘
+        │
+        ▼
+┌─────────────────┐
+│     Linear      │
+│  (Issue API)    │
+└─────────────────┘
 ```
 
 ## Tech Stack
@@ -37,11 +43,15 @@ ship-digest/
 │   ├── pipeline.ts              # Main orchestration
 │   ├── github/
 │   │   ├── client.ts            # Octokit setup
-│   │   └── releases.ts          # Fetch & filter releases
+│   │   ├── pulls.ts             # Fetch merged PRs (primary)
+│   │   └── releases.ts          # Fetch releases (legacy)
+│   ├── linear/
+│   │   └── client.ts            # Linear issue fetching
 │   ├── llm/
 │   │   ├── client.ts            # Anthropic SDK setup
-│   │   ├── prompts.ts           # Prompt templates
-│   │   └── summarizer.ts        # Generate digest
+│   │   ├── prompts.ts           # Prompt templates with filtering rules
+│   │   ├── summarizer.ts        # Generate digest
+│   │   └── learner.ts           # Extract new terms/modules
 │   ├── slack/
 │   │   ├── blocks.ts            # Block Kit formatting
 │   │   └── webhook.ts           # POST to Slack
@@ -67,18 +77,36 @@ ship-digest/
 
 ## Data Models
 
-### ReleaseItem (from GitHub API)
+### ReleaseItem (from merged PRs)
 
 ```typescript
 interface ReleaseItem {
   id: number;
   repo: string;
-  tagName: string;
+  tagName: string;        // e.g., "48 PRs merged"
   name: string;
-  body: string;           // Release notes markdown
+  body: string;           // Combined PR titles
   publishedAt: Date;
   htmlUrl: string;
   author: string;
+  pullRequests?: {        // Merged PRs
+    number: number;
+    title: string;
+    body: string;
+    author: string;
+    labels: string[];
+    mergedAt: Date;
+    htmlUrl: string;
+  }[];
+  linearIssues?: {        // Linked Linear issues
+    id: string;
+    identifier: string;   // e.g., "IRW-123"
+    title: string;
+    description: string;
+    url: string;
+    labels: string[];
+  }[];
+  detectedModules?: string[];
 }
 ```
 
@@ -153,24 +181,42 @@ async function runPipeline(config: Config): Promise<void> {
   const db = getDb(config.tursoDbUrl, config.tursoAuthToken);
   await initializeSchema(db);
 
-  // 1. Fetch releases from last 24h
-  const releases = await fetchReleasesFromOrg(org, repos, since);
+  // 1. Fetch PRs merged to main in time window
+  const allPRs = await fetchMergedPRs(octokit, org, repos, since);
 
-  if (releases.length === 0) {
+  if (allPRs.length === 0) {
     return; // Nothing to report
   }
 
-  // 2. Load product context
-  const context = loadProductContext('./config/product.json');
+  // 2. Group PRs by repo, extract Linear issue keys
+  const releases = groupPRsByRepo(allPRs);
 
-  // 3. Generate GTM digest via Claude
+  // 3. Fetch linked Linear issues (if configured)
+  for (const release of releases) {
+    const issueKeys = extractIssueKeys(release.pullRequests);
+    release.linearIssues = await fetchLinearIssues(issueKeys);
+  }
+
+  // 4. Load product context (static + dynamic from DB)
+  const context = mergeContexts(staticContext, dynamicContext);
+
+  // 5. Detect modules from PR content
+  for (const release of releases) {
+    release.detectedModules = detectModules(release, context.modules);
+  }
+
+  // 6. Generate GTM digest via Claude (filters internal changes)
   const digest = await generateDigest(releases, context);
 
-  // 4. Post to Slack
-  const slackResponse = await postToSlack(digest, webhookUrl);
+  // 7. Post to Slack (if significant content)
+  if (hasContent(digest)) {
+    await postToSlack(digest, webhookUrl);
+  }
 
-  // 5. Persist to Turso for audit/history
-  await saveDigest(db, digest, releases, slackResponse.ts);
+  // 8. Extract learnings and save
+  const learnings = await extractLearnings(releases);
+  await saveLearnedTerms(db, learnings);
+  await saveDigest(db, digest, releases);
 }
 ```
 
@@ -178,13 +224,14 @@ async function runPipeline(config: Config): Promise<void> {
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `GITHUB_TOKEN` | Yes | GitHub PAT with `repo` scope |
+| `GITHUB_TOKEN` | Yes | GitHub PAT with `repo` and `read:org` scopes |
 | `ANTHROPIC_API_KEY` | Yes | Claude API key |
 | `SLACK_WEBHOOK_URL` | Yes | Slack Incoming Webhook URL |
 | `GITHUB_ORG` | Yes | GitHub organization name |
 | `GITHUB_REPOS` | Yes | Comma-separated repo list (or `*` for all) |
 | `TURSO_DATABASE_URL` | Yes | Turso database URL |
 | `TURSO_AUTH_TOKEN` | Yes | Turso auth token |
+| `LINEAR_API_KEY` | No | Linear API key for issue integration |
 | `DIGEST_WINDOW_HOURS` | No | Time window (default: 24) |
 | `DRY_RUN` | No | Skip Slack if "true" |
 
@@ -313,15 +360,15 @@ docker run -e GITHUB_TOKEN=... -e TURSO_DATABASE_URL=... ship-digest
 2. Implement the same prompt structure
 3. Update `generateDigest()` to use config flag
 
-### Adding Linear integration (v2)
-
-1. Map releases to PRs via GitHub API
-2. Extract Linear issue IDs from PR bodies/commits
-3. Fetch issue details from Linear GraphQL API
-4. Include issue context in Claude prompt
-
 ### Multi-channel routing (v2)
 
 1. Add channel mapping to config: module → Slack channel
 2. Detect modules in each release
 3. Post filtered digests to relevant channels
+
+### Adjusting noise filtering
+
+Edit `src/llm/prompts.ts` to add/remove patterns:
+- Add terms to "MUST SKIP" list for internal changes
+- Add examples to "GOOD/BAD examples" to guide Claude
+- Adjust word limits in the JSON schema

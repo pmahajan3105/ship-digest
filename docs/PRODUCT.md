@@ -11,7 +11,7 @@ GTM teams (Sales, Marketing, Customer Success) lack visibility into what shipped
 
 ## Solution
 
-An automated daily Slack digest that translates GitHub Releases into GTM-friendly language, providing:
+An automated daily Slack digest that translates merged PRs into GTM-friendly language, providing:
 
 - **What shipped** — in customer terms, not engineering jargon
 - **Why it matters** — customer benefits and use cases
@@ -30,39 +30,36 @@ An automated daily Slack digest that translates GitHub Releases into GTM-friendl
 
 A change is considered shipped when:
 
-1. A **GitHub Release is published** (not draft)
-2. The `published_at` timestamp falls within the digest window (default: last 24 hours)
+1. A **PR is merged to main branch**
+2. The `merged_at` timestamp falls within the digest window (default: last 24 hours)
 
 This approach ensures:
 - Clear, auditable source of truth
-- Alignment with engineering's release process
-- No manual tracking required
+- Works without formal release tags
+- Captures all changes merged to production
 
 ## Daily Digest Format
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Shipped Today (Jan 7, 2026)
+Shipped Yesterday (Jan 7, 2026)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Customer-Facing Changes
-• Users can now export reports to PDF format
-• Dashboard loading time improved by 40%
-• New "Quick Actions" menu in the toolbar
+• Bulk delete contacts from table
+• LinkedIn profile visible in conversation details
+• Opportunity Owner field label clarified
 
 Behavior Changes
-• CSV exports now include headers by default
-• Session timeout extended from 30min to 2hr
+• Default contact list sort order updated
+• Home page shows stale opportunities first
 
-Talking Points
-> "We just shipped PDF exports - great for
-   customers who share reports with stakeholders"
-> "Performance improvements mean faster workflows"
-
-Feature Areas: Billing, Dashboard
+Suggested Talking Points
+• Manage multiple contacts faster with bulk delete actions
+• View LinkedIn profiles directly in conversations for richer context
 
 ─────────────────────────────────────
-3 releases analyzed
+48 PRs analyzed
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
@@ -93,9 +90,11 @@ Product and PM can update `config/product.json` to improve summary quality over 
 
 The following features have been added:
 
-- **Linear issue integration** - Links like `ENG-123` in release notes are resolved to full issue details
-- **PR-level detail** - PRs merged between release tags provide rich context even with sparse notes
-- **Dynamic learning** - System learns new glossary terms and modules from releases
+- **PR-based tracking** - Tracks PRs merged to main instead of GitHub Releases
+- **Linear issue integration** - Links like `IRW-123` in PR titles/bodies are resolved to full issue details
+- **Smart noise filtering** - Explicit patterns to filter out internal changes (datadog, WAF, auth0, etc.)
+- **Dynamic learning** - System learns new glossary terms and modules from PRs
+- **Output limits** - Max 5 items per section, 15-20 words per bullet, no duplicates
 
 ## Out of Scope (v1)
 

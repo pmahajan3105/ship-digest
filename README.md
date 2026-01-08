@@ -1,6 +1,6 @@
 # Ship Digest
 
-Automated daily Slack digests that translate GitHub releases into GTM-friendly summaries using Claude AI.
+Automated daily Slack digests that translate merged PRs into GTM-friendly summaries using Claude AI.
 
 ## The Problem
 
@@ -14,33 +14,32 @@ GTM teams (Sales, Marketing, Customer Success) lack visibility into what shipped
 
 Ship Digest automatically:
 
-1. **Fetches** GitHub releases from your repos
-2. **Enriches** with PR details and Linear issues for context
-3. **Summarizes** using Claude AI in customer-friendly language
+1. **Fetches** PRs merged to main branch from your repos
+2. **Enriches** with Linear issues for business context
+3. **Summarizes** using Claude AI (filters out internal changes)
 4. **Posts** a formatted digest to Slack
 5. **Learns** your product terminology over time
 
 ## Example Output
 
 ```
-Shipped Today (Jan 7, 2026)
+Shipped Yesterday (Jan 7, 2026)
 
 Customer-Facing Changes
-• Users can now export reports to PDF format
-• Dashboard loading time improved by 40%
-• New "Quick Actions" menu in the toolbar
+• Bulk delete contacts from table
+• LinkedIn profile visible in conversation details
+• Opportunity Owner field label clarified
 
 Behavior Changes
-• CSV exports now include headers by default
+• Default contact list sort order updated
+• Home page shows stale opportunities first
 
-Talking Points
-> "We just shipped PDF exports - great for customers
-   who share reports with stakeholders"
-
-Feature Areas: Billing, Dashboard
+Suggested Talking Points
+• Manage multiple contacts faster with bulk delete actions
+• View LinkedIn profiles directly in conversations for richer context
 
 ─────────────────────────────────────
-3 releases analyzed
+48 PRs analyzed
 ```
 
 ## Quick Start
@@ -119,46 +118,44 @@ Set up GitHub Actions (see [Deployment](#deployment)) or run on any scheduler.
 
 ## Features
 
-### PR Intelligence
+### PR-Based Tracking
 
-Even when release notes are sparse, Ship Digest fetches all PRs merged between release tags to give Claude rich context about what actually changed.
+Ship Digest tracks PRs merged to main branch, giving you visibility into what shipped even without formal releases.
 
 ```
-Release v1.2.0 (empty notes)
+48 PRs merged yesterday
   ↓
-PRs fetched: 15 PRs since v1.1.0
-  - PR #234: Add PDF export button
-  - PR #235: Optimize dashboard queries
-  - PR #236: Fix timezone bug in reports
+Claude filters to customer-facing only:
+  - Bulk delete contacts
+  - LinkedIn profile in conversations
+  - Home page prioritization
   ↓
-Claude generates meaningful summary
+Clean, actionable digest
 ```
 
 ### Linear Integration
 
-Issue keys like `ENG-123` in release notes or PR descriptions are automatically resolved to full Linear issue details, providing business context for technical changes.
+Issue keys like `IRW-123` in PR titles or descriptions are automatically resolved to full Linear issue details, providing business context for technical changes.
 
 ```env
 LINEAR_API_KEY=lin_api_xxxx
 ```
 
-### Module Detection
+### Smart Noise Filtering
 
-Automatically tags releases with product areas based on keywords and file paths. Helps GTM teams understand which parts of the product changed.
+Claude filters out internal changes using explicit patterns:
+- **Monitoring**: datadog, source maps, RUM, APM, sentry
+- **Infrastructure**: WAF, CloudFront, CDN, Lambda
+- **Auth internals**: auth0, cookies, sessions
+- **Performance**: async DB, query planner, caching
+- **DevOps**: chore:, deployment configs, CI/CD
+- **Code quality**: refactor:, cleanup, remove unused
+
+Only truly customer-facing changes make it to the digest.
 
 ### Dynamic Learning
 
-Claude extracts new terminology and product modules from releases. These learnings are saved to the database and used in future digests, improving quality over time.
-
-### Noise Filtering
-
-Claude intelligently filters out noise:
-- Dependency updates
-- CI/CD changes
-- Internal refactoring
-- Minor bug fixes users won't notice
-
-If a release has no customer-facing changes, the digest is skipped entirely.
+Claude extracts new terminology and product modules from PRs. These learnings are saved to the database and used in future digests, improving quality over time.
 
 ## Architecture
 
@@ -188,14 +185,14 @@ If a release has no customer-facing changes, the digest is skipped entirely.
 ### Pipeline Flow
 
 1. Connect to Turso database
-2. Fetch releases from GitHub (filter by `published_at`)
-3. Fetch PRs merged between release tags
+2. Fetch PRs merged to main in time window (default 24h)
+3. Group PRs by repo, extract Linear issue keys
 4. Fetch linked Linear issues (if configured)
 5. Load product context (static JSON + learned terms from DB)
-6. Detect modules in releases
-7. Generate digest via Claude
+6. Detect modules in PR content
+7. Generate digest via Claude (filters internal changes)
 8. Post to Slack (unless dry run or empty)
-9. Extract new learnings from releases
+9. Extract new learnings from PRs
 10. Save digest and learnings to database
 
 ## Configuration
@@ -324,14 +321,14 @@ ship-digest/
 │   ├── index.ts           # Entry point
 │   ├── pipeline.ts        # Main orchestration
 │   ├── github/
-│   │   ├── releases.ts    # Fetch releases
-│   │   └── prs.ts         # Fetch PRs between tags
+│   │   ├── pulls.ts       # Fetch merged PRs (primary)
+│   │   └── releases.ts    # Fetch releases (legacy)
 │   ├── linear/
 │   │   └── client.ts      # Linear issue fetching
 │   ├── llm/
 │   │   ├── summarizer.ts  # Generate digest
 │   │   ├── learner.ts     # Extract learnings
-│   │   └── prompts.ts     # Claude prompts
+│   │   └── prompts.ts     # Claude prompts with filtering rules
 │   ├── slack/
 │   │   ├── webhook.ts     # Post to Slack
 │   │   └── blocks.ts      # Block Kit formatting
