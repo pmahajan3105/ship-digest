@@ -1,21 +1,22 @@
 import { subHours } from 'date-fns';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
-import type { Config } from './types/index.js';
-import { fetchReleasesFromOrg, listOrgRepos, getOctokit, fetchPRsBetweenTags } from './github/index.js';
+import type { Config, ReleaseItem } from './types/index.js';
+import { listOrgRepos, getOctokit, fetchMergedPRs } from './github/index.js';
 import { loadProductContext, loadDynamicContext, mergeContexts, detectModules } from './storage/context.js';
 import { getDb, initializeSchema, saveDigest, saveLearnedTerms, saveLearnedModules, closeDb } from './storage/db.js';
 import { generateDigest } from './llm/summarizer.js';
 import { extractLearnings } from './llm/learner.js';
 import { postToSlack } from './slack/webhook.js';
 import { extractIssueKeys, fetchLinearIssues } from './linear/client.js';
+import type { MergedPR } from './github/pulls.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 export async function runPipeline(config: Config): Promise<void> {
   const since = subHours(new Date(), config.digestWindowHours);
-  console.log(`Fetching releases since ${since.toISOString()}`);
+  console.log(`Fetching PRs merged since ${since.toISOString()}`);
 
   // Initialize Turso database connection
   console.log('Connecting to Turso database...');
@@ -31,75 +32,76 @@ export async function runPipeline(config: Config): Promise<void> {
     console.log(`Found ${repos.length} repos`);
   }
 
-  // 1. Fetch releases from GitHub
-  console.log(`Checking ${repos.length} repos for releases...`);
-  const releases = await fetchReleasesFromOrg(
-    config.githubToken,
-    config.githubOrg,
-    repos,
-    since
-  );
+  // 1. Fetch merged PRs from all repos
+  console.log(`Checking ${repos.length} repos for merged PRs...`);
+  const octokit = getOctokit(config.githubToken);
 
-  if (releases.length === 0) {
-    console.log('No releases found in the specified time window. Exiting.');
+  const allPRs: (MergedPR & { repo: string })[] = [];
+  for (const repo of repos) {
+    const prs = await fetchMergedPRs(octokit, config.githubOrg, repo, since);
+    if (prs.length > 0) {
+      console.log(`  - ${repo}: ${prs.length} PRs merged`);
+      allPRs.push(...prs.map(pr => ({ ...pr, repo })));
+    }
+  }
+
+  if (allPRs.length === 0) {
+    console.log('No PRs merged in the specified time window. Exiting.');
     closeDb();
     return;
   }
 
-  console.log(`Found ${releases.length} release(s):`);
+  console.log(`Found ${allPRs.length} merged PR(s) total`);
 
-  // 1b. Fetch PRs between releases
-  console.log('Fetching PRs between releases...');
-  const octokit = getOctokit(config.githubToken);
-
-  for (const release of releases) {
-    try {
-      const { pullRequests, previousTag } = await fetchPRsBetweenTags(
-        octokit,
-        config.githubOrg,
-        release.repo,
-        release.tagName
-      );
-      release.pullRequests = pullRequests;
-      release.previousTag = previousTag;
-
-      const prInfo = previousTag
-        ? `${pullRequests.length} PRs (since ${previousTag})`
-        : `first release`;
-      console.log(`  - ${release.repo} ${release.tagName}: ${prInfo}`);
-    } catch (error) {
-      console.warn(`  - ${release.repo} ${release.tagName}: Failed to fetch PRs`);
-      release.pullRequests = [];
-      release.previousTag = null;
-    }
+  // Group PRs by repo to create "release-like" items for the digest
+  const prsByRepo = new Map<string, (MergedPR & { repo: string })[]>();
+  for (const pr of allPRs) {
+    const existing = prsByRepo.get(pr.repo) || [];
+    existing.push(pr);
+    prsByRepo.set(pr.repo, existing);
   }
 
-  // 1c. Fetch Linear issues if configured (scan release body + PR titles/bodies)
+  // Convert to ReleaseItem format for compatibility with existing digest generation
+  const releases: ReleaseItem[] = [];
+  for (const [repo, prs] of prsByRepo) {
+    const latestPR = prs[0]; // Already sorted by mergedAt desc
+    releases.push({
+      id: Date.now(), // Unique ID
+      repo,
+      tagName: `${prs.length} PRs merged`,
+      name: `${repo} - ${prs.length} PRs`,
+      body: prs.map(pr => `- ${pr.title}`).join('\n'),
+      publishedAt: latestPR.mergedAt,
+      htmlUrl: `https://github.com/${config.githubOrg}/${repo}/pulls?q=is%3Apr+is%3Amerged`,
+      author: prs.map(pr => pr.author).filter((v, i, a) => a.indexOf(v) === i).join(', '),
+      pullRequests: prs.map(pr => ({
+        number: pr.number,
+        title: pr.title,
+        body: pr.body,
+        author: pr.author,
+        labels: pr.labels,
+        mergedAt: pr.mergedAt,
+        htmlUrl: pr.htmlUrl,
+      })),
+    });
+  }
+
+  // 1b. Fetch Linear issues if configured (scan PR titles/bodies)
   const linearApiKey = process.env.LINEAR_API_KEY;
   if (linearApiKey) {
-    console.log('Fetching Linear issues linked in releases...');
+    console.log('Fetching Linear issues linked in PRs...');
     for (const release of releases) {
-      // Extract keys from release body AND PR titles/bodies
-      let textToScan = release.body || '';
-      if (release.pullRequests && release.pullRequests.length > 0) {
-        const prText = release.pullRequests.map(pr => `${pr.title} ${pr.body}`).join(' ');
-        textToScan += ' ' + prText;
-      }
-
-      const issueKeys = extractIssueKeys(textToScan);
+      const prText = release.pullRequests?.map(pr => `${pr.title} ${pr.body}`).join(' ') || '';
+      const issueKeys = extractIssueKeys(prText);
       if (issueKeys.length > 0) {
-        console.log(`  - ${release.repo} ${release.tagName}: Found keys ${issueKeys.join(', ')}`);
+        console.log(`  - ${release.repo}: Found keys ${issueKeys.join(', ')}`);
         release.linearIssues = await fetchLinearIssues(linearApiKey, issueKeys);
       } else {
-        console.log(`  - ${release.repo} ${release.tagName}: No Linear keys found`);
         release.linearIssues = [];
       }
     }
   } else {
     console.log('LINEAR_API_KEY not found, skipping Linear integration');
-    for (const release of releases) {
-      console.log(`  - ${release.repo} ${release.tagName} (${release.publishedAt.toISOString()})`);
-    }
   }
 
   // 2. Load product context (static + dynamic from DB)
@@ -109,21 +111,15 @@ export async function runPipeline(config: Config): Promise<void> {
   const context = mergeContexts(staticContext, dynamicContext);
   console.log(`Loaded product context (${Object.keys(context.glossary).length} glossary terms, ${context.modules.length} modules)`);
 
-  // 2b. Detect modules for each release (optional - only if modules configured)
+  // 2b. Detect modules for each repo's PRs (optional - only if modules configured)
   if (context.modules.length > 0) {
-    console.log('Detecting modules in releases...');
+    console.log('Detecting modules in PRs...');
     for (const release of releases) {
-      // Combine release body with PR bodies for detection
-      let searchText = release.body || '';
-      if (release.pullRequests && release.pullRequests.length > 0) {
-        const prText = release.pullRequests.map(pr => `${pr.title} ${pr.body}`).join(' ');
-        searchText += ' ' + prText;
-      }
-
-      const detected = detectModules(searchText, context.modules);
+      const prText = release.pullRequests?.map(pr => `${pr.title} ${pr.body}`).join(' ') || '';
+      const detected = detectModules(prText, context.modules);
       if (detected.length > 0) {
         release.detectedModules = detected;
-        console.log(`  - ${release.repo} ${release.tagName}: ${detected.join(', ')}`);
+        console.log(`  - ${release.repo}: ${detected.join(', ')}`);
       }
     }
   }
@@ -167,8 +163,8 @@ export async function runPipeline(config: Config): Promise<void> {
     }
   }
 
-  // 5. Extract learnings from releases
-  console.log('Extracting learnings from releases...');
+  // 5. Extract learnings from PRs
+  console.log('Extracting learnings from PRs...');
   const existingModuleNames = context.modules.map((m) => m.name);
   const learnings = await extractLearnings(
     config.anthropicApiKey,

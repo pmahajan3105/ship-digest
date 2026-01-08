@@ -31,27 +31,43 @@ export async function fetchLinearIssues(
   // Deduplicate keys
   const uniqueKeys = [...new Set(issueKeys)];
 
-  console.log(`Searching for ${uniqueKeys.length} Linear issues: ${uniqueKeys.join(', ')}`);
+  console.log(`Fetching ${uniqueKeys.length} Linear issues: ${uniqueKeys.join(', ')}`);
 
   try {
-    // Phase 1: Search for all issues in parallel
-    const searchPromises = uniqueKeys.map(async (key) => {
+    // Fetch issues by team key and number (issueSearch is deprecated)
+    const fetchPromises = uniqueKeys.map(async (key) => {
       try {
-        const results = await linear.issueSearch({ query: key });
-        return results.nodes.find(i => i.identifier === key) || null;
+        // Parse team key and issue number from identifier (e.g., "ENG-123")
+        const match = key.match(/^([A-Z]+)-(\d+)$/);
+        if (!match) {
+          console.warn(`Invalid Linear issue key format: ${key}`);
+          return null;
+        }
+        const [, teamKey, numberStr] = match;
+        const issueNumber = parseInt(numberStr, 10);
+
+        // Use issues query with filter on team key and number
+        const issues = await linear.issues({
+          filter: {
+            team: { key: { eq: teamKey } },
+            number: { eq: issueNumber },
+          },
+          first: 1,
+        });
+        return issues.nodes[0] || null;
       } catch {
         console.warn(`Could not find Linear issue: ${key}`);
         return null;
       }
     });
 
-    const foundIssues = (await Promise.all(searchPromises)).filter(
+    const foundIssues = (await Promise.all(fetchPromises)).filter(
       (issue): issue is NonNullable<typeof issue> => issue !== null
     );
 
     if (foundIssues.length === 0) return [];
 
-    // Phase 2: Fetch all labels in parallel
+    // Fetch labels for found issues
     const labelPromises = foundIssues.map(async (issue) => {
       try {
         const labels = await issue.labels();
@@ -64,7 +80,6 @@ export async function fetchLinearIssues(
           labels: labels.nodes.map(l => l.name)
         };
       } catch {
-        // Return issue without labels if label fetch fails
         return {
           id: issue.id,
           identifier: issue.identifier,
