@@ -45,13 +45,15 @@ function buildAskerPrompt(draft: WeeklyDraftBundle, items: ShipItem[]): string {
     .map((i) => `- [${i.id}] ${i.titleCustomer} (Status: ${i.status}, Missing: ${i.missingFields.join(', ')})`)
     .join('\n');
 
-  const draftContext = JSON.stringify(draft.internal.highlights, null, 2);
+  const draftHighlights = draft.internal.highlights.map((h, i) => {
+    return `Highlight #${i + 1}: "${h.title}"\n  Content: ${JSON.stringify(h)}`;
+  }).join('\n\n');
 
   return `You are the Editor of the Weekly Ship Brief.
 You have generated a draft, but some critical information might be missing from the **Highlights**.
 
 ## The Draft Highlights
-${draftContext}
+${draftHighlights}
 
 ## The Source Data
 ${itemsContext}
@@ -64,6 +66,16 @@ Identify CRITICAL missing information for the **Highlights only**.
 
 If a Highlight corresponds to a Ship Item that has 'missingFields', you MUST ask about them.
 
+## Example Output
+{
+  "questions": [
+    { 
+      "shipItemId": "uuid...", 
+      "question": "For 'Bulk Delete', is this available to all users or behind a feature flag?" 
+    }
+  ]
+}
+
 Return JSON:
 {
   "questions": [
@@ -74,7 +86,8 @@ Return JSON:
 Rules:
 - Be polite but direct.
 - Max 1 question per item.
-- If everything looks good, return empty array.`;
+- If everything looks good, return empty array.
+- If a Source Item matches a Highlight, use its ID.`;
 }
 
 function parseAskerResponse(text: string): PMQuestion[] {

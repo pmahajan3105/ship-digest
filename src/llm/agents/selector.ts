@@ -40,7 +40,10 @@ function buildSelectionPrompt(items: ShipItem[]): string {
   const itemsList = items
     .map(
       (item) =>
-        `- [${item.id}] ${item.titleCustomer} (Category: ${item.category}, Module: ${item.module})`
+        `- [${item.id}] ${item.titleCustomer} (Category: ${item.category}, Module: ${item.module})
+  What: ${item.whatChanged}
+  Why: ${item.whyItMatters}
+  Confidence: ${item.confidence} | Status: ${item.status}`
     )
     .join('\n');
 
@@ -60,6 +63,7 @@ ${itemsList}
 - Do not invent items.
 - If you don't have enough items for a section, return fewer (or none).
 - Prioritize items with "Feature" category for Highlights.
+- Prioritize items with High Confidence and READY status.
 - Strict limit: Max 3 Highlights, Max 5 Improvements, Max 5 Fixes.
 
 Return JSON only:

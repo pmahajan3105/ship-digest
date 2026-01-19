@@ -43,8 +43,12 @@ export async function clusterShipItems(
 function buildClustererPrompt(items: ShipItem[], context: ProductContext): string {
   const itemsList = items
     .map(
-      (item) =>
-        `- [${item.id}] ${item.titleCustomer} (Current Module: ${item.module})`
+      (item) => {
+        const links = item.evidenceLinks.map(l => l.url).join(', ');
+        return `- [${item.id}] ${item.titleCustomer} (Current Module: ${item.module})
+  What: ${item.whatChanged}
+  Links: ${links}`;
+      }
     )
     .join('\n');
 
@@ -65,6 +69,7 @@ ${itemsList}
    - Do NOT invent new modules.
 2. **Merge** items that describe the *same* underlying feature update.
    - Example: "Added Export button" and "Backend for Export" -> Merge into "Added Export feature".
+   - If items share the same PR or Linear link, they are likely the same feature.
    - If merging, provide a new, unified title.
 
 ## Output JSON

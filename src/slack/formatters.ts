@@ -25,6 +25,139 @@ export function formatWeeklyDraftPreview(
     formatCustomerNotes(bundle.customer);
 }
 
+export function formatWeeklyDraftBlocks(
+  bundle: WeeklyDraftBundle,
+  weekLabel: string
+): any[] {
+  const blocks: any[] = [
+    {
+      type: 'header',
+      text: {
+        type: 'plain_text',
+        text: `Weekly Ship Brief Drafts (${weekLabel})`,
+        emoji: true
+      }
+    },
+    {
+      type: 'section',
+      text: {
+        type: 'mrkdwn',
+        text: '*Internal Weekly Brief*'
+      }
+    },
+    {
+      type: 'divider'
+    },
+    {
+      type: 'header',
+      text: {
+        type: 'plain_text',
+        text: bundle.internal.title,
+        emoji: true
+      }
+    },
+    {
+      type: 'section',
+      text: {
+        type: 'mrkdwn',
+        text: '*Top 3 Highlights*'
+      }
+    }
+  ];
+
+  bundle.internal.highlights.forEach((h, i) => {
+    blocks.push({
+      type: 'section',
+      text: {
+        type: 'mrkdwn',
+        text: `*${i + 1}) ${h.title}*\n${h.whatChanged}`
+      }
+    });
+    blocks.push({
+      type: 'context',
+      elements: [
+        {
+          type: 'mrkdwn',
+          text: `*Why:* ${h.whyItMatters} | *Who:* ${h.whoFor}`
+        }
+      ]
+    });
+    blocks.push({
+      type: 'section',
+      text: {
+        type: 'mrkdwn',
+        text: `*Talk Track:* ${h.talkTrack}`
+      }
+    });
+  });
+
+  if (bundle.internal.improvements.length > 0) {
+    blocks.push({ type: 'divider' });
+    blocks.push({
+      type: 'section',
+      text: {
+        type: 'mrkdwn',
+        text: '*More Improvements*'
+      }
+    });
+    const improvementsText = bundle.internal.improvements
+      .map(b => `• *${b.title}* — ${b.detail}`)
+      .join('\n');
+    blocks.push({
+      type: 'section',
+      text: {
+        type: 'mrkdwn',
+        text: improvementsText
+      }
+    });
+  }
+
+  if (bundle.internal.fixes.length > 0) {
+    blocks.push({ type: 'divider' });
+    blocks.push({
+      type: 'section',
+      text: {
+        type: 'mrkdwn',
+        text: '*More Fixes*'
+      }
+    });
+    const fixesText = bundle.internal.fixes
+      .map(b => `• *${b.title}* — ${b.detail}`)
+      .join('\n');
+    blocks.push({
+      type: 'section',
+      text: {
+        type: 'mrkdwn',
+        text: fixesText
+      }
+    });
+  }
+
+  blocks.push({ type: 'divider' });
+  blocks.push({
+    type: 'section',
+    text: {
+      type: 'mrkdwn',
+      text: '*Customer-ready Release Notes*'
+    }
+  });
+  
+  // Add customer highlights
+  const customerHighlights = bundle.customer.highlights
+    .map(h => `• *${h.title}* — ${h.detail}`)
+    .join('\n');
+    
+  blocks.push({
+    type: 'section',
+    text: {
+      type: 'mrkdwn',
+      text: `*Highlights*\n${customerHighlights || 'None'}`
+    }
+  });
+
+  return blocks;
+}
+
 export function formatInternalBrief(internal: InternalWeeklyBrief): string {
   const highlights = internal.highlights
     .map((h, i) => `${i + 1}) *${h.title}*\n• ${h.whatChanged}\n• Why it matters: ${h.whyItMatters}\n• Who it's for: ${h.whoFor}\n• Talk track: ${h.talkTrack}\n• Links: ${h.links.join(' | ')}`)

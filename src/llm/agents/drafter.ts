@@ -69,6 +69,24 @@ DON'T: ${internalTone.dont.join('; ')}
 DO: ${customerTone.do.join('; ')}
 DON'T: ${customerTone.dont.join('; ')}
 
+## Example Output (Good Highlight)
+Internal:
+{
+  "title": "Bulk Delete Contacts",
+  "whatChanged": "Added checkboxes to select multiple rows and a global delete action.",
+  "whyItMatters": "Saves reps hours of manual cleanup time.",
+  "whoFor": "Sales Reps, Admins",
+  "talkTrack": "Clean up your contact lists in seconds with our new bulk delete action.",
+  "links": ["PR #123"]
+}
+
+Customer:
+{
+  "title": "Bulk Delete Contacts",
+  "detail": "You can now select multiple contacts and delete them all at once, making list cleanup much faster.",
+  "links": ["..."]
+}
+
 ## Selected Ship Items
 ${itemsText}
 

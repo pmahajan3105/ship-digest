@@ -30,7 +30,7 @@ import { compileWeeklyDraft } from './llm/agents/drafter.js';
 import { generatePMQuestions } from './llm/agents/asker.js';
 import { extractIssueKeys, fetchLinearIssues } from './linear/client.js';
 import { postInternalBriefToSlack } from './slack/webhook.js';
-import { formatClarificationMessage, formatWeeklyDraftPreview, formatInternalBrief } from './slack/formatters.js';
+import { formatClarificationMessage, formatWeeklyDraftPreview, formatInternalBrief, formatWeeklyDraftBlocks } from './slack/formatters.js';
 import { postMessage, openDm, fetchThreadReplies, getPermalink } from './slack/client.js';
 import type { MergedPR } from './github/pulls.js';
 
@@ -189,25 +189,22 @@ export async function runWeeklyV2(config: Config): Promise<void> {
 
   // 7. Post Triage Message (Draft + Questions)
   if (config.dryRun) {
-    const weekLabel = `${windowStart.toDateString()} – ${windowEnd.toDateString()}`;
-    console.log('[v2] DRY_RUN weekly draft preview:');
-    console.log(formatWeeklyDraftPreview(draftBundle, weekLabel));
-    
-    if (questions.length > 0) {
-      console.log('\n[v2] DRY_RUN PM Questions (for Highlights only):');
-      questions.forEach((q) => console.log(`- Item ${q.shipItemId}: ${q.question}`));
-    }
+    formatDryRunPreview(draftBundle, windowStart, windowEnd, questions, selection);
   } else {
     // Post to Slack
     if (config.slackBotToken && config.shipApprovalsChannelId) {
       const weekLabel = `${windowStart.toDateString()} – ${windowEnd.toDateString()}`;
-      const draftText = formatWeeklyDraftPreview(draftBundle, weekLabel);
+      
+      // Use Block Kit if available
+      const blocks = formatWeeklyDraftBlocks(draftBundle, weekLabel);
+      const draftText = formatWeeklyDraftPreview(draftBundle, weekLabel); // Fallback text
       
       // Post the Draft
       const draftMsg = await postMessage({
         token: config.slackBotToken,
         channel: config.shipApprovalsChannelId,
         text: draftText,
+        blocks: blocks
       });
 
       // Thread the Questions
@@ -228,6 +225,11 @@ export async function runWeeklyV2(config: Config): Promise<void> {
             threadTs: draftMsg.ts
           });
         }
+
+        // Poll for missing items (Immediate check, in production this would be a separate recurring job)
+        // For now, we just log that we would listen here.
+        // To truly wire this up, we'd need a separate listener process or to check on the next run.
+        await pollWeeklyThreadForMissingItems(config, draftMsg.ts, context, db);
       }
     } else {
         console.warn('[v2] Slack bot config missing; draft saved but not posted.');
@@ -235,7 +237,6 @@ export async function runWeeklyV2(config: Config): Promise<void> {
   }
 
   // Update status for selected items so we know they were picked
-  // In Triage mode, we might mark them as 'DRAFTED' or similar, but 'INCLUDED_IN_WEEKLY' is fine.
   if (!config.dryRun) {
     for (const item of selectedItems) {
       await updateShipItemStatus(db, item.id, 'INCLUDED_IN_WEEKLY');
@@ -289,6 +290,68 @@ export async function runPublishV2(config: Config): Promise<void> {
 }
 
 // --- Helpers ---
+
+function formatDryRunPreview(
+  draft: any,
+  start: Date,
+  end: Date,
+  questions: any[],
+  selection: any
+) {
+  console.log(`\n=== [v2] Weekly Draft Preview (${start.toLocaleDateString()} - ${end.toLocaleDateString()}) ===\n`);
+  
+  console.log(`Summary:`);
+  console.log(`  Highlights: ${selection.highlights.length}`);
+  console.log(`  Improvements: ${selection.improvements.length}`);
+  console.log(`  Fixes: ${selection.fixes.length}`);
+  console.log(`----------------------------------------`);
+
+  console.log(`\n--- Internal Brief ---\n`);
+  console.log(formatInternalBrief(draft.internal));
+  
+  console.log(`\n--- Customer Notes ---\n`);
+  console.log(formatWeeklyDraftPreview(draft, 'Preview'));
+
+  if (questions.length > 0) {
+    console.log(`\n--- PM Questions (Thread) ---\n`);
+    questions.forEach((q: any) => {
+      console.log(`[Item: ${q.shipItemId}] ${q.question}`);
+    });
+  } else {
+    console.log(`\n--- PM Questions ---\nNone needed!`);
+  }
+}
+
+async function pollWeeklyThreadForMissingItems(
+  config: Config,
+  threadTs: string,
+  context: any,
+  db: any
+) {
+  // This is a placeholder for where you'd check for "Missing: item" comments.
+  // In a real run, this would likely be a separate scheduled task or webhook.
+  if (!config.slackBotToken || !config.shipApprovalsChannelId) return;
+
+  const replies = await fetchThreadReplies({
+    token: config.slackBotToken,
+    channel: config.shipApprovalsChannelId,
+    threadTs: threadTs
+  });
+
+  if (!replies.ok || !replies.messages) return;
+
+  for (const msg of replies.messages) {
+    // Skip bot messages
+    if (msg.bot_id) continue;
+    
+    const missingItems = extractMissingItems(msg.text || '');
+    if (missingItems.length > 0) {
+      console.log(`[v2] Found missing items in thread: ${missingItems.join(', ')}`);
+      const newItems = missingItems.map((title) => buildManualShipItem(title, context));
+      await saveShipItems(db, newItems);
+    }
+  }
+}
 
 async function fetchAndEnrichReleases(config: Config, since: Date): Promise<ReleaseItem[]> {
   let repos = config.repos;

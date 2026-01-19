@@ -108,6 +108,36 @@ ${neverSay || '(none)'}
 - Do NOT invent rollout or availability. If unknown, leave availability empty and add to missingFields.
 - Prefer ask-PM over guessing.
 
+## Few-shot Examples
+[
+  {
+    "titleCustomer": "Bulk delete contacts",
+    "category": "Feature",
+    "module": "CRM",
+    "whatChanged": "Added checkboxes to the contact table to select multiple rows and a 'Delete' action.",
+    "whyItMatters": "Saves sales reps time when cleaning up imported lists; previously they had to delete 1-by-1.",
+    "whoFor": "Sales Reps, Admins",
+    "talkTrack": "Clean up your contact lists in seconds with our new bulk delete action.",
+    "availability": "GA",
+    "evidenceLinks": [{ "type": "pr", "label": "PR #123", "url": "..." }],
+    "confidence": 0.95,
+    "missingFields": []
+  },
+  {
+    "titleCustomer": "Faster dashboard loading",
+    "category": "Improvement",
+    "module": "Reporting",
+    "whatChanged": "Optimized the SQL query for the main sales dashboard.",
+    "whyItMatters": "Reduces load time from 5s to 1s for large accounts.",
+    "whoFor": "All users",
+    "talkTrack": "Your sales dashboard now loads instantly, even with thousands of records.",
+    "availability": "",
+    "evidenceLinks": [{ "type": "linear", "label": "LIN-456", "url": "..." }],
+    "confidence": 0.8,
+    "missingFields": ["availability"]
+  }
+]
+
 ## Output formatting (MUST follow exactly)
 - Respond with JSON only. No prose, no markdown, no extra keys.
 - Every field must appear exactly once per item (no duplicates).
