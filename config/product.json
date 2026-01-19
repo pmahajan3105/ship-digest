@@ -3,29 +3,70 @@
   "icp": "Engineering and GTM teams at B2B SaaS companies who need to stay aligned on product releases.",
   "modules": [
     {
-      "name": "Core Platform",
-      "keywords": ["core", "platform", "infrastructure"],
-      "paths": ["src/core", "lib/"]
+      "name": "Demand Gen",
+      "keywords": [
+        "demand",
+        "lead",
+        "campaign",
+        "outreach",
+        "sequence"
+      ],
+      "paths": []
     },
     {
-      "name": "User Management",
-      "keywords": ["user", "auth", "login", "signup", "account"],
-      "paths": ["src/auth", "src/users"]
+      "name": "Pipeline",
+      "keywords": [
+        "pipeline",
+        "deal",
+        "opportunity",
+        "stage",
+        "forecast"
+      ],
+      "paths": []
     },
     {
-      "name": "Billing & Subscriptions",
-      "keywords": ["billing", "payment", "subscription", "invoice", "stripe"],
-      "paths": ["src/billing", "src/payments"]
+      "name": "Meeting",
+      "keywords": [
+        "meeting",
+        "calendar",
+        "schedule",
+        "video",
+        "zoom"
+      ],
+      "paths": []
     },
     {
-      "name": "Integrations",
-      "keywords": ["integration", "webhook", "api", "oauth"],
-      "paths": ["src/integrations"]
+      "name": "CRM",
+      "keywords": [
+        "crm",
+        "contact",
+        "account",
+        "company",
+        "sync"
+      ],
+      "paths": []
     },
     {
-      "name": "Reporting & Analytics",
-      "keywords": ["report", "analytics", "dashboard", "metrics", "chart"],
-      "paths": ["src/analytics", "src/reports"]
+      "name": "Chat",
+      "keywords": [
+        "chat",
+        "message",
+        "inbox",
+        "conversation",
+        "thread"
+      ],
+      "paths": []
+    },
+    {
+      "name": "Reporting",
+      "keywords": [
+        "report",
+        "analytics",
+        "dashboard",
+        "metric",
+        "insight"
+      ],
+      "paths": []
     }
   ],
   "glossary": {
@@ -53,5 +94,36 @@
       "Be vague about impact",
       "Use passive voice"
     ]
-  }
+  },
+  "internalTone": {
+    "do": [
+      "Be enablement-forward",
+      "Include talk tracks when helpful",
+      "Call out who it is for"
+    ],
+    "dont": [
+      "Overhype",
+      "Invent rollout details"
+    ]
+  },
+  "customerTone": {
+    "do": [
+      "Lead with user outcomes",
+      "Keep it concise and public-safe"
+    ],
+    "dont": [
+      "Use internal codenames",
+      "Mention internal systems or refactors"
+    ]
+  },
+  "neverSay": [
+    "refactor",
+    "re-architected",
+    "behind a flag",
+    "under the hood",
+    "incident",
+    "outage"
+  ],
+  "approvedTalkTracks": [],
+  "pmOwners": {}
 }

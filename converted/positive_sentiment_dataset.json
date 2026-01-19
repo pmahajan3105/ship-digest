@@ -1,0 +1,116 @@
+[
+  {
+    "input": {
+      "email": "Subject: Re: feedback on presentation slides • lemwarmup\n\nHello,\n\nJust looked through the slides - overall they look really good! You're right\nabout the market trends section though. Maybe we could break it into two slides?\n\nThe charts are clear, but slide 8 might benefit from a simpler graph. The data\nis great, just a bit overwhelming visually.\n\nI can help with the revisions if needed.\n\nBest regards,\nAndrew"
+    },
+    "expected": {
+      "email_tags": [
+        "positive_sentiment"
+      ],
+      "explanation": "The message expresses positive feedback on the slides and offers help with revisions; there are no indicators of auto-replies, bounces, or calendar invites."
+    },
+    "metadata": {
+      "source_trace_file": "trace_f9077075-907c-4ebb-81d1-6f5e01bc2f40.json",
+      "root_span_id": "f9077075-907c-4ebb-81d1-6f5e01bc2f40",
+      "span_id": "f9077075-907c-4ebb-81d1-6f5e01bc2f40",
+      "created": "2026-01-11T06:55:48.808Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Re: Sam <> Melanie\n\nThank you for making the introduction, Mihail! I'll move you to bcc\r\nto spare your inbox.\r\n\r\nI am so happy to be connected with you, Sam! Mihail shared a few details\r\nwith me about what you are building at Monaco and the ICP - sounds\r\nbrilliant! And, given how many options Mihail had when I was sharing his\r\nprofile with the NFDG portcos, I know you and your team are really onto\r\nsomething :-)\r\n\r\nWe have loads of shared connections, and I look forward to meeting with you\r\nto learn more. If you have a calendar link, please share it with me and\r\nI'll grab time. If not, please let me know your upcoming availability and I\r\nwill be happy to send a zoom invite.\r\n\r\nThank you both, and I hope you have a fabulous weekend-\r\nMelanie"
+    },
+    "expected": {
+      "email_tags": [
+        "positive_sentiment"
+      ],
+      "explanation": "The email is a warm, collaborative business message expressing happiness to be connected, appreciation for an introduction, compliments about the potential collaboration, and a proactive request to schedule a meeting. It contains no auto-reply indicators, no automated/mass-mail characteristics, no bounce indicators, and no actual calendar invitation content. Therefore, the dominant sentiment is positive."
+    },
+    "metadata": {
+      "source_trace_file": "trace_f39976c5-0b7f-415d-b85b-1977752f4f1e.json",
+      "root_span_id": "f39976c5-0b7f-415d-b85b-1977752f4f1e",
+      "span_id": "f39976c5-0b7f-415d-b85b-1977752f4f1e",
+      "created": "2026-01-11T06:37:53.156Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: that was a great all-hands meeting • lemwarmup\n\nHi Andrew,\r\n\r\nI just wanted to say that I thought today's all-hands meeting was one of\r\nthe best we've had in a while. The new format with the extended Q&A session\r\nat the end was particularly effective. It felt much more interactive and\r\ntransparent.\r\n\r\nThanks to you and the rest of the leadership team for putting it together.\r\nThe updates were clear and I left feeling really energized about the next\r\nfew months.\r\n\r\nCheers,\r\nAnna"
+    },
+    "expected": {
+      "email_tags": [
+        "positive_sentiment"
+      ],
+      "explanation": "The message expresses appreciation for the all-hands meeting, mentions it was effective and energizing, and includes thanks to the leadership. There are no indicators of auto-reply, automated/system messages, delivery failure, or a calendar invitation. Therefore, it is classified as positive_sentiment."
+    },
+    "metadata": {
+      "source_trace_file": "trace_c5896cb6-4c6e-4c27-8a6e-548a1d949e46.json",
+      "root_span_id": "c5896cb6-4c6e-4c27-8a6e-548a1d949e46",
+      "span_id": "c5896cb6-4c6e-4c27-8a6e-548a1d949e46",
+      "created": "2026-01-11T06:35:48.930Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Re: Sphinx <> Anchor\n\nHi Genevieve, Happy New Year! We recently closed our $7.1M seed round, doubled the team to keep up with demand and started working with large public institutions like Axos Bank – exciting times! Now ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌\r\n\r\nReminder returned\r\n\r\nTake me to Superhuman ( https://mail.superhuman.com )"
+    },
+    "expected": {
+      "email_tags": [
+        "positive_sentiment"
+      ],
+      "explanation": "The email contains a celebratory update about fundraising and team growth with an upbeat tone. There are no indicators of auto-replies, bounces, calendar invites, or ambiguous sentiments. Therefore, it is classified as positive_sentiment."
+    },
+    "metadata": {
+      "source_trace_file": "trace_bb1a5cb8-e6b7-48e9-80c6-9ace1166d6e4.json",
+      "root_span_id": "bb1a5cb8-e6b7-48e9-80c6-9ace1166d6e4",
+      "span_id": "bb1a5cb8-e6b7-48e9-80c6-9ace1166d6e4",
+      "created": "2026-01-11T06:59:49.466Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Re: Connecting Monaco <> Judgment Labs\n\n@CC: Thanks for the intro (to BCC).\r\n\r\n@Alex, Andrew, Enyu: Very cool product - we just met with Raindrop last\r\nweek and so are in the market for something like this. Would love to hop on\r\na call to see a demo. What's your availability like this week?"
+    },
+    "expected": {
+      "email_tags": [
+        "positive_sentiment"
+      ],
+      "explanation": "The message is a normal business inquiry expressing enthusiasm about a product and requesting a demo; it is not an auto-reply, automated message, bounced email, or calendar invitation, and conveys positive sentiment."
+    },
+    "metadata": {
+      "source_trace_file": "trace_38883a3e-8ac9-4694-b210-79d2e22c443b.json",
+      "root_span_id": "38883a3e-8ac9-4694-b210-79d2e22c443b",
+      "span_id": "38883a3e-8ac9-4694-b210-79d2e22c443b",
+      "created": "2026-01-11T07:05:50.185Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Connecting Monaco <> Judgment Labs\n\nHi Sam and Mihail,\r\n\r\nI’m connecting you the Judgment Labs team - they’re about to close their\r\nseries A, growing fast, and currently picking a CRM so I thought it was\r\nperfect timing to make an intro.\r\n\r\nAlex, Andrew, Enyu, I’m connecting you with Sam\r\n<https://www.linkedin.com/in/sam-blond-791026b/> the co-founder CEO of\r\nMonaco, the next-gen revenue platform I was telling you about tonight at\r\nthe HF0 holiday party. He was previously a partner at Founders Fund, CRO of\r\nBrex (scaled revenue from $1M to hundreds of millions in ARR), and VP of\r\nSales at Zenefits (brought it $1M to $70M in 2 years) so he is one of the\r\ntop experts in the world at sales. I’m also connecting you with Mihail Eric\r\ntheir head of AI who is evaluating eval tools and looking for exactly what\r\nJudgment Labs offers. Excited for you to meet!\r\n\r\n\r\nC.C. Gong\r\nPrincipal\r\n\r\nM: 714-768-7720 | @CCgong <https://x.com/CCgong>\r\n\r\nWebsite <https://menlovc.com/team/cc-gong/> | Twitter <https://x.com/CCgong>\r\n | LinkedIn <https://www.linkedin.com/in/ccxgong/>\r\n<https://www.linkedin.com/in/ccxgong/>"
+    },
+    "expected": {
+      "email_tags": [
+        "positive_sentiment"
+      ],
+      "explanation": "This is a personal introduction email intended to connect two parties. The tone is positive, praising the recipients' credentials and expressing excitement about the meeting. It is not an auto-reply (ooo), not a system or marketing automation (automated), not a delivery failure (bounced), and contains no calendar invite."
+    },
+    "metadata": {
+      "source_trace_file": "trace_218b90f8-134a-4583-8cd4-f47551eb6bc2.json",
+      "root_span_id": "218b90f8-134a-4583-8cd4-f47551eb6bc2",
+      "span_id": "218b90f8-134a-4583-8cd4-f47551eb6bc2",
+      "created": "2026-01-11T07:05:51.322Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  }
+]

@@ -10,11 +10,25 @@ import { extractLearnings } from './llm/learner.js';
 import { postToSlack } from './slack/webhook.js';
 import { extractIssueKeys, fetchLinearIssues } from './linear/client.js';
 import type { MergedPR } from './github/pulls.js';
+import { runDailyV2, runWeeklyV2, runPublishV2 } from './pipeline_v2.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 export async function runPipeline(config: Config): Promise<void> {
+  if (config.runMode === 'daily_v2') {
+    await runDailyV2(config);
+    return;
+  }
+  if (config.runMode === 'weekly_v2') {
+    await runWeeklyV2(config);
+    return;
+  }
+  if (config.runMode === 'publish_v2') {
+    await runPublishV2(config);
+    return;
+  }
+
   const since = subHours(new Date(), config.digestWindowHours);
   console.log(`Fetching PRs merged since ${since.toISOString()}`);
 

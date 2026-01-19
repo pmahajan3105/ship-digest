@@ -8,6 +8,19 @@ export interface Config {
   dryRun: boolean;
   tursoDbUrl: string;
   tursoAuthToken: string;
+  slackBotToken?: string;
+  shipApprovalsChannelId?: string;
+  runMode?: 'daily' | 'daily_v2' | 'weekly_v2' | 'publish_v2';
+  weeklyWindowDays?: number;
+  weeklyReleaseId?: string;
+  weeklyIncludeNeedsPm?: boolean;
+  clarificationMaxItems?: number;
+  silentMode?: boolean;
+}
+
+export interface ToneRules {
+  do: string[];
+  dont: string[];
 }
 
 export interface ProductContext {
@@ -19,8 +32,10 @@ export interface ProductContext {
     paths: string[];
   }[];
   glossary: Record<string, string>;
-  tone: {
-    do: string[];
-    dont: string[];
-  };
+  tone: ToneRules;
+  internalTone?: ToneRules;
+  customerTone?: ToneRules;
+  neverSay?: string[];
+  approvedTalkTracks?: string[];
+  pmOwners?: Record<string, string>;
 }

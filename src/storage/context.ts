@@ -1,7 +1,7 @@
 import { readFileSync, existsSync } from 'fs';
 import type { Client } from '@libsql/client';
-import type { ProductContext, LearnedModule } from '../types/index.js';
-import { getLearnedGlossary, getLearnedModules } from './db.js';
+import type { ProductContext, LearnedModule, ContextEntry, ToneRules } from '../types/index.js';
+import { getLearnedGlossary, getLearnedModules, getContextEntries } from './db.js';
 
 const DEFAULT_CONTEXT: ProductContext = {
   elevatorPitch: 'Our product helps teams work more effectively.',
@@ -12,6 +12,16 @@ const DEFAULT_CONTEXT: ProductContext = {
     do: ['Use clear language', 'Focus on benefits'],
     dont: ['Use jargon', 'Be vague'],
   },
+  internalTone: {
+    do: ['Be confident and enablement-forward', 'Use talk tracks where helpful'],
+    dont: ['Overhype or speculate', 'Invent availability claims'],
+  },
+  customerTone: {
+    do: ['Use plain language', 'Lead with user outcomes'],
+    dont: ['Use internal jargon', 'Mention internal systems or flags'],
+  },
+  neverSay: [],
+  approvedTalkTracks: [],
 };
 
 export function loadProductContext(configPath: string): ProductContext {
@@ -32,6 +42,16 @@ export function loadProductContext(configPath: string): ProductContext {
         ...DEFAULT_CONTEXT.tone,
         ...parsed.tone,
       },
+      internalTone: {
+        do: parsed.internalTone?.do ?? (DEFAULT_CONTEXT.internalTone ?? DEFAULT_CONTEXT.tone).do,
+        dont: parsed.internalTone?.dont ?? (DEFAULT_CONTEXT.internalTone ?? DEFAULT_CONTEXT.tone).dont,
+      },
+      customerTone: {
+        do: parsed.customerTone?.do ?? (DEFAULT_CONTEXT.customerTone ?? DEFAULT_CONTEXT.tone).do,
+        dont: parsed.customerTone?.dont ?? (DEFAULT_CONTEXT.customerTone ?? DEFAULT_CONTEXT.tone).dont,
+      },
+      neverSay: parsed.neverSay || DEFAULT_CONTEXT.neverSay,
+      approvedTalkTracks: parsed.approvedTalkTracks || DEFAULT_CONTEXT.approvedTalkTracks,
     };
   } catch (error) {
     console.error(`Failed to load product context from ${configPath}:`, error);
@@ -74,26 +94,35 @@ export function detectModules(
 export interface DynamicContext {
   glossary: Record<string, string>;
   modules: LearnedModule[];
+  contextEntries: ContextEntry[];
 }
 
 export async function loadDynamicContext(db: Client): Promise<DynamicContext> {
-  const [glossary, modules] = await Promise.all([
+  const [glossary, modules, contextEntries] = await Promise.all([
     getLearnedGlossary(db),
     getLearnedModules(db),
+    getContextEntries(db),
   ]);
 
-  return { glossary, modules };
+  return { glossary, modules, contextEntries };
 }
 
 export function mergeContexts(
   staticContext: ProductContext,
   dynamicContext: DynamicContext
 ): ProductContext {
-  // Merge glossaries (dynamic overwrites static for same keys)
+  // Merge glossaries (static -> learned -> context entries)
   const mergedGlossary = {
     ...staticContext.glossary,
     ...dynamicContext.glossary,
   };
+
+  // Apply context entries (highest priority)
+  for (const entry of dynamicContext.contextEntries) {
+    if (entry.entryType === 'glossary' || entry.entryType === 'synonym') {
+      mergedGlossary[entry.entryKey] = entry.entryValue;
+    }
+  }
 
   // Merge modules (add dynamic modules that aren't already in static)
   const staticModuleNames = new Set(staticContext.modules.map((m) => m.name));
@@ -103,9 +132,63 @@ export function mergeContexts(
 
   const mergedModules = [...staticContext.modules, ...newModules];
 
+  // Apply context entry modules (replace or add)
+  for (const entry of dynamicContext.contextEntries) {
+    if (entry.entryType !== 'module') continue;
+    try {
+      const payload = JSON.parse(entry.entryValue) as { keywords?: string[]; paths?: string[] };
+      const existingIdx = mergedModules.findIndex((m) => m.name === entry.entryKey);
+      const moduleValue = {
+        name: entry.entryKey,
+        keywords: payload.keywords || [],
+        paths: payload.paths || [],
+      };
+      if (existingIdx >= 0) {
+        mergedModules[existingIdx] = {
+          ...mergedModules[existingIdx],
+          ...moduleValue,
+        };
+      } else {
+        mergedModules.push(moduleValue);
+      }
+    } catch {
+      // Ignore malformed context entry
+    }
+  }
+
+  const neverSay = new Set(staticContext.neverSay || []);
+  const approvedTalkTracks = new Set(staticContext.approvedTalkTracks || []);
+  const internalTone: ToneRules = {
+    do: [...(staticContext.internalTone?.do || [])],
+    dont: [...(staticContext.internalTone?.dont || [])],
+  };
+  const customerTone: ToneRules = {
+    do: [...(staticContext.customerTone?.do || [])],
+    dont: [...(staticContext.customerTone?.dont || [])],
+  };
+
+  for (const entry of dynamicContext.contextEntries) {
+    if (entry.entryType === 'never_say') {
+      neverSay.add(entry.entryValue);
+    }
+    if (entry.entryType === 'talk_track') {
+      approvedTalkTracks.add(entry.entryValue);
+    }
+    if (entry.entryType === 'tone_internal') {
+      internalTone.do.push(entry.entryValue);
+    }
+    if (entry.entryType === 'tone_customer') {
+      customerTone.do.push(entry.entryValue);
+    }
+  }
+
   return {
     ...staticContext,
     glossary: mergedGlossary,
     modules: mergedModules,
+    neverSay: Array.from(neverSay),
+    approvedTalkTracks: Array.from(approvedTalkTracks),
+    internalTone,
+    customerTone,
   };
 }

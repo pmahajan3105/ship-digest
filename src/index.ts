@@ -3,15 +3,22 @@ import type { Config } from './types/index.js';
 import { runPipeline } from './pipeline.js';
 
 function loadConfig(): Config {
+  const runMode = (process.env.RUN_MODE as Config['runMode']) || 'daily';
   const requiredEnvVars = [
     'GITHUB_TOKEN',
     'ANTHROPIC_API_KEY',
-    'SLACK_WEBHOOK_URL',
     'GITHUB_ORG',
     'GITHUB_REPOS',
     'TURSO_DATABASE_URL',
     'TURSO_AUTH_TOKEN',
   ];
+
+  if (runMode === 'daily') {
+    requiredEnvVars.push('SLACK_WEBHOOK_URL');
+  }
+  if (runMode === 'publish_v2') {
+    requiredEnvVars.push('SLACK_WEBHOOK_URL');
+  }
 
   const missing = requiredEnvVars.filter((v) => !process.env[v]);
   if (missing.length > 0) {
@@ -23,13 +30,21 @@ function loadConfig(): Config {
   return {
     githubToken: process.env.GITHUB_TOKEN!,
     anthropicApiKey: process.env.ANTHROPIC_API_KEY!,
-    slackWebhookUrl: process.env.SLACK_WEBHOOK_URL!,
+    slackWebhookUrl: process.env.SLACK_WEBHOOK_URL || '',
     githubOrg: process.env.GITHUB_ORG!,
     repos: process.env.GITHUB_REPOS!.split(',').map((r) => r.trim()).filter((r) => r.length > 0),
     digestWindowHours: parseInt(process.env.DIGEST_WINDOW_HOURS || '24', 10),
     dryRun: process.env.DRY_RUN === 'true',
     tursoDbUrl: process.env.TURSO_DATABASE_URL!,
     tursoAuthToken: process.env.TURSO_AUTH_TOKEN!,
+    slackBotToken: process.env.SLACK_BOT_TOKEN,
+    shipApprovalsChannelId: process.env.SHIP_APPROVALS_CHANNEL_ID,
+    runMode,
+    weeklyWindowDays: parseInt(process.env.WEEKLY_WINDOW_DAYS || '7', 10),
+    weeklyReleaseId: process.env.WEEKLY_RELEASE_ID,
+    weeklyIncludeNeedsPm: process.env.WEEKLY_INCLUDE_NEEDS_PM === 'true',
+    clarificationMaxItems: parseInt(process.env.CLARIFICATION_MAX_ITEMS || '5', 10),
+    silentMode: process.env.SILENT_MODE === 'true',
   };
 }
 

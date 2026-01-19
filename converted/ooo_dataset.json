@@ -1,0 +1,40 @@
+[
+  {
+    "input": {
+      "email": "Subject: Declined: Design Customer Standup @ Tue Dec 23, 2025 11:45am - 12pm (PST) (Abishek Viswanathan)\n\nSibtain Jafferi has declined this invitation with a note:\r\n\"Declined because I am out of office\"\r\n\r\nDesign Customer Standup\r\nTuesday Dec 23, 2025 ⋅ 11:45am – 12pm\r\nPacific Time - Los Angeles\r\n\r\n\t\r\nJoin Zoom Meeting\r\nhttps://monaco-co.zoom.us/j/87022653066?pwd=alSGmJBYKR6ACr7mJ8FCumabCdU4cY.1&jst=2\r\n\t\r\nJoin by phone\r\n(US) +1 719-359-4580\r\npasscode: 968810\r\n\r\nJoining instructions\r\nhttps://www.google.com/url?q=https://applications.zoom.us/addon/invitation/detail?meetingUuid%3DCoJ6fstuQgCg3uVFpCnXRA%253D%253D%26signature%3D30b6e0c90871247658eb77fd2eefc2be34230b4eb6e5178aa5bea64e10f10c3a%26v%3D1&sa=D&source=calendar&usg=AOvVaw0L3vI1UjYN6-gM73YK0Jt2\r\n\t\r\nJoining notes\r\nMeeting host: shek@monaco.co\r\n\r\nJoin Zoom Meeting:\r\nhttps://monaco-co.zoom.us/j/87022653066?pwd=alSGmJBYKR6ACr7mJ8FCumabCdU4cY.1&jst=2\r\n\r\n\r\nOrganizer\r\nAbishek Viswanathan\r\nshek@monaco.co\r\n\r\nGuests\r\nAbishek Viswanathan - organizer\r\nSam Blond\r\nMonaco Notifications\r\nMihail Eric\r\nSibtain Jafferi\r\nPrashant Mahajan\r\nView all guest info  \r\nhttps://calendar.google.com/calendar/event?action=VIEW&eid=...\r\n\r\n~~//~~\r\nInvitation from Google Calendar: https://calendar.google.com/calendar/\r\n\r\nYou are receiving this email because you are subscribed to calendar notifications."
+    },
+    "expected": {
+      "email_tags": [
+        "ooo"
+      ],
+      "explanation": "Calendar decline with explicit 'out of office' reason - the OOO status is the actionable signal for sales reps, not the calendar structure"
+    },
+    "metadata": {
+      "source_trace_file": "trace_77d494a2-5e04-4a29-a858-ebb83980ee8e.json",
+      "root_span_id": "77d494a2-5e04-4a29-a858-ebb83980ee8e",
+      "span_id": "77d494a2-5e04-4a29-a858-ebb83980ee8e",
+      "created": null,
+      "model": "gpt-4o-mini",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Declined: Marketing/Sales Sync @ Wed Dec 17, 2025 3pm - 3:45pm (PST) (Brina Nelson)\n\nChristina Chiu has declined this invitation with a note:\r\n\"Declined because I am out of office\"\r\n\r\nMarketing/Sales Sync\r\nWednesday Dec 17, 2025 ⋅ 3pm – 3:45pm\r\nPacific Time - Los Angeles\r\n\r\n\t\r\nJoin Zoom Meeting\r\nhttps://rhythms-ai.zoom.us/j/86702717315?pwd=Vvsaas5WBagKLb4q9El3upR3xMPVso.1&jst=2\r\n\r\nJoining instructions\r\nhttps://www.google.com/url?q=https://applications.zoom.us/addon/invitation/detail?meetingUuid%3DelTLOp%252B4R3ONBYNziUrlkw%253D%253D%26signature%3D816ae25b2822cb0989640ca7291d40bc6419199999a1c14d92dd5d52fe94ef85%26v%3D1&sa=D&source=calendar&usg=AOvVaw2WPtUmyQERsjoCdW6SuGam\r\n\t\r\nJoining notes\r\nMeeting host: brina@rhythms.ai\r\n\r\nJoin Zoom Meeting:\r\nhttps://rhythms-ai.zoom.us/j/86702717315?pwd=Vvsaas5WBagKLb4q9El3upR3xMPVso.1&jst=2\r\n\r\n\r\nHi Team,\r\n\r\nWe can use this time for the three of us to talk about what we are hearing  \r\nfrom prospects and customers, what is working, what isn't, etc.\r\n\r\nLet me know if you prefer a different day/time. \r\n\r\nThanks,\r\nBrina\r\n\r\nOrganizer\r\nBrina Nelson\r\nbrina@rhythms.ai\r\n\r\nGuests\r\nBrina Nelson - organizer\r\nLauren Gishuru\r\nHasan Ahmad\r\nChristina Chiu\r\nView all guest info  \r\nhttps://calendar.google.com/calendar/event?action=VIEW&eid=bjIyZ250ZGc2MWpjb2kwbzNoa2xtaTB1MnRfMjAyNTEyMTdUMjMwMDAwWiBicmluYUByaHl0aG1zLmFp&tok=MTYjYnJpbmFAcmh5dGhtcy5haTgzYTA1ZDZiY2EwYmU4MTIyNTUyY2FjYzNkZTQyZjdkNzY3NTk0OWI&ctz=America%2FLos_Angeles&hl=en&es=1\r\n\r\n~~//~~\r\nInvitation from Google Calendar: https://calendar.google.com/calendar/\r\n\r\nYou are receiving this email because you are subscribed to calendar  \r\nnotifications. To stop receiving these emails, go to  \r\nhttps://calendar.google.com/calendar/r/settings, select this calendar, and  \r\nchange \"Other notifications\".\r\n\r\nForwarding this invitation could allow any recipient to send a response to  \r\nthe organizer, be added to the guest list, invite others regardless of  \r\ntheir own invitation status, or modify your RSVP.\r\n\r\nLearn more https://support.google.com/calendar/answer/37135#forwarding"
+    },
+    "expected": {
+      "email_tags": [
+        "ooo"
+      ],
+      "explanation": "Calendar decline with explicit 'out of office' reason - the OOO status is the actionable signal for sales reps, not the calendar structure"
+    },
+    "metadata": {
+      "source_trace_file": "trace_61a8b600-b46d-4ecb-94d0-ec9bc9362b19.json",
+      "root_span_id": "61a8b600-b46d-4ecb-94d0-ec9bc9362b19",
+      "span_id": "61a8b600-b46d-4ecb-94d0-ec9bc9362b19",
+      "created": null,
+      "model": "gpt-4o-mini",
+      "prompt_name": "email-tagger"
+    }
+  }
+]

@@ -1,0 +1,393 @@
+[
+  {
+    "input": {
+      "email": "Subject: Re: Connecting Monaco <> Judgment Labs\n\nHey Mihail and Sam,\r\n\r\nLooking forward to chatting soon!\r\n\r\nAlex Shan\r\nCo-Founder, CEO of Judgment Labs\r\n425 Bush St, San Francisco, 94108\r\njudgmentlabs.ai [image: LinkedIn]\r\n<https://www.linkedin.com/company/judgmentlabs/>[image: X]\r\n<https://x.com/JudgmentLabs>[image: GitHub]\r\n<https://github.com/JudgmentLabs/judgeval>"
+    },
+    "expected": {
+      "email_tags": [],
+      "explanation": "Neutral - routine professional language, not genuine sentiment"
+    },
+    "metadata": {
+      "source_trace_file": "trace_f1225923-fe2d-424d-a7af-4153cdf24df0.json",
+      "root_span_id": "f1225923-fe2d-424d-a7af-4153cdf24df0",
+      "span_id": "f1225923-fe2d-424d-a7af-4153cdf24df0",
+      "created": "2026-01-11T07:09:50.498Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: RE: [EXTERNAL] Re: Tagging Not Working\n\nThose transactions are not pending, that cash all went out the door…\r\n\r\nMICHAEL KAAG\r\nVice President, Finance & Treasurer\r\nm: 973.769.3386\r\nvoyagertechnologies.com<https://voyagertechnologies.com/>\r\n[Image]<https://voyagertechnologies.com/>"
+    },
+    "expected": {
+      "email_tags": [],
+      "explanation": "Neutral - routine professional language, not genuine sentiment"
+    },
+    "metadata": {
+      "source_trace_file": "trace_cfd0f258-0a62-40bb-98d9-b5c866037a61.json",
+      "root_span_id": "cfd0f258-0a62-40bb-98d9-b5c866037a61",
+      "span_id": "cfd0f258-0a62-40bb-98d9-b5c866037a61",
+      "created": "2026-01-09T20:24:39.057Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Re: Connecting Monaco <> Judgment Labs\n\nThanks for the intro CC!\r\n\r\nNice to meet you, Mihail.\r\n\r\nOur availability this week is:\r\n– *Tuesday & Wednesday:* 2–4 PM\r\n– *Thursday:* flexible in the morning\r\n– *Friday:* flexible in the afternoon\r\n\r\nWe’d be glad to meet in person in San Francisco if that’s convenient for\r\nyou, but we’re also happy to do a video call.\r\n\r\nLet me know what works best on your end.\r\nAndrew Li\r\nCo-Founder, Judgment Labs\r\njudgmentlabs.ai [image: LinkedIn]\r\n<https://www.linkedin.com/company/judgmentlabs/>[image: X]\r\n<https://x.com/JudgmentLabs>[image: GitHub]\r\n<https://github.com/JudgmentLabs/judgeval>"
+    },
+    "expected": {
+      "email_tags": [],
+      "explanation": "Neutral - routine professional language, not genuine sentiment"
+    },
+    "metadata": {
+      "source_trace_file": "trace_a79fee63-2e10-493f-aed1-6bdf0db0c075.json",
+      "root_span_id": "a79fee63-2e10-493f-aed1-6bdf0db0c075",
+      "span_id": "a79fee63-2e10-493f-aed1-6bdf0db0c075",
+      "created": "2026-01-11T07:05:52.460Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Progress update on your request - wbx aqp\n\nMorning, Amanda,\r\n\r\nCurious if there’s any recent news from your side, Amanda.\r\nWe’re excited about your choice to team up with Sullivan, Wang and Phillips and can’t wait to kick off this initiative together. Your proposal caught our attention, and we’re happy to discuss areas of overlap. My collaborators Charles Morris and Maria Stephens are keen to meet you.\r\n\r\nLet’s find a suitable time for a deeper discussion.\r\n\r\nThank you,\r\nCandice Montes\r\nPierce, Mccoy and Webb"
+    },
+    "expected": {
+      "email_tags": [],
+      "explanation": "Neutral - routine professional language, not genuine sentiment"
+    },
+    "metadata": {
+      "source_trace_file": "trace_95f42475-9aae-4f20-af6e-8a1cffd1c7fc.json",
+      "root_span_id": "95f42475-9aae-4f20-af6e-8a1cffd1c7fc",
+      "span_id": "95f42475-9aae-4f20-af6e-8a1cffd1c7fc",
+      "created": "2026-01-11T07:09:49.039Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Re: Sphinx <> Deel\n\nHi David, Happy New Year! Now that Q1 is underway, it felt like a good time to reconnect. We've recently started working with large OCC-regulated institutions, including Axos Bank, and are ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌\r\n\r\nReminder returned\r\n\r\nTake me to Superhuman ( https://mail.superhuman.com )"
+    },
+    "expected": {
+      "email_tags": [],
+      "explanation": "Neutral - routine professional language, not genuine sentiment"
+    },
+    "metadata": {
+      "source_trace_file": "trace_7766ee4c-d7fe-43ab-8862-b3a92591086e.json",
+      "root_span_id": "7766ee4c-d7fe-43ab-8862-b3a92591086e",
+      "span_id": "7766ee4c-d7fe-43ab-8862-b3a92591086e",
+      "created": "2026-01-11T07:01:49.478Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Re: Sphinx /Bitstack\n\nHello Alex, Bonne année ! J'espère que tu as pu prendre quelques jours off avec des amis et ta famille. Je suis à Paris cette semaine et repars aux US en début de semaine prochaine. On vient de ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌\r\n\r\nReminder returned\r\n\r\nTake me to Superhuman ( https://mail.superhuman.com )"
+    },
+    "expected": {
+      "email_tags": [],
+      "explanation": "Neutral - routine professional language, not genuine sentiment"
+    },
+    "metadata": {
+      "source_trace_file": "trace_75aa090c-c3c4-4c23-940d-f70760651c9d.json",
+      "root_span_id": "75aa090c-c3c4-4c23-940d-f70760651c9d",
+      "span_id": "75aa090c-c3c4-4c23-940d-f70760651c9d",
+      "created": "2026-01-11T07:01:57.342Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Re: Intro to Monoco\n\nThanks so much for your understanding. We're in the middle of a .co -> .com\r\ndomain transition so I've been getting logged out of all my enterprise\r\naccounts left-and-right. Still don't think I have Retool figured out...\r\n\r\nIn any case, just proposed a time for next Monday at 5pm. Happy to move\r\naround if more convenient for you."
+    },
+    "expected": {
+      "email_tags": [],
+      "explanation": "Neutral - routine professional language, not genuine sentiment"
+    },
+    "metadata": {
+      "source_trace_file": "trace_3a0acbe5-3f2d-41f8-bf05-8a19200aeafd.json",
+      "root_span_id": "3a0acbe5-3f2d-41f8-bf05-8a19200aeafd",
+      "span_id": "3a0acbe5-3f2d-41f8-bf05-8a19200aeafd",
+      "created": "2026-01-11T07:07:55.044Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Monaco / Braintrust (recap and next steps)\n\nMihail / Malay,\r\n\r\nThanks again for the call last night. Below is a recap of the highlights.\r\nThe goal is to ensure we’re all aligned and moving in parallel, so tell me\r\nif I drift\r\n\r\n*Current Usage & Expected Growth*\r\n\r\n   - Processing ~6B tokens/month (far above Pro limits).\r\n   - Going GA in January. Expect 10x customer + token growth in the first\r\n   1-2 months.\r\n   - More customers + new features = steady linear increase in LLM calls.\r\n\r\n*Reason for moving to an enterprise agreement:*\r\n\r\n   - Predictable annual cost structure (avoid usage surprises).\r\n   - Guaranteed SLA / Reliability\r\n      - Recent downtime raised concern; Braintrust is now critical-path\r\n      infrastructure.\r\n      - Need formal SLA + uptime guarantees and priority support.\r\n   - Same product functionality; improved cost per score/log via\r\n   committed-spend discounts.\r\n   - Dedicated account team (Jaiden + Curtis) + private Slack channel for\r\n   support/troubleshooting\r\n\r\n*Next Steps:*\r\n\r\n   - I owe you package options, so I'll spend time this afternoon looking\r\n   at backend usage + create low/high projections to present next week.\r\n   - Align on a package and execute before Christmas (Unlocks better unit\r\n   discounting through EOY incentives)\r\n\r\nI’ll spin up the Slack channel now. We can use it for scheduling our\r\nproposal call, and you can use it for anything you need between now and\r\nsigning.\r\n\r\n-- \r\n\r\n[image: image.png]\r\n\r\nJaiden Larsen\r\n\r\nAccount Executive\r\n\r\ne: Jaiden.larsen@braintrustdata.com\r\n\r\nm: +1.801.636.7479"
+    },
+    "expected": {
+      "email_tags": [],
+      "explanation": "Neutral - routine professional language, not genuine sentiment"
+    },
+    "metadata": {
+      "source_trace_file": "trace_308008e2-0496-4b9c-a031-ee1b0191ff23.json",
+      "root_span_id": "308008e2-0496-4b9c-a031-ee1b0191ff23",
+      "span_id": "308008e2-0496-4b9c-a031-ee1b0191ff23",
+      "created": "2026-01-11T06:37:55.623Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Re: Connecting Monaco <> Judgment Labs\n\nAwesome just proposed a time for this Thursday. Looking forward to it."
+    },
+    "expected": {
+      "email_tags": [],
+      "explanation": "Neutral - routine professional language, not genuine sentiment"
+    },
+    "metadata": {
+      "source_trace_file": "trace_0a9026f9-e1d7-457d-aad1-84367bc60edf.json",
+      "root_span_id": "0a9026f9-e1d7-457d-aad1-84367bc60edf",
+      "span_id": "0a9026f9-e1d7-457d-aad1-84367bc60edf",
+      "created": "2026-01-11T07:07:52.861Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Re: Sphinx <> Cross River Bank - NDA Request\n\nHi Jocelyn, David, Happy New Year! Now that Q1 is underway, it felt like a good time to reconnect. We've recently started working with large public institutions, including Axos Bank, and are ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌\r\n\r\nReminder returned\r\n\r\nTake me to Superhuman ( https://mail.superhuman.com )"
+    },
+    "expected": {
+      "email_tags": [],
+      "explanation": "Neutral - routine professional language, not genuine sentiment"
+    },
+    "metadata": {
+      "source_trace_file": "trace_095bb410-df28-4073-a027-5c43dc86d2d7.json",
+      "root_span_id": "095bb410-df28-4073-a027-5c43dc86d2d7",
+      "span_id": "095bb410-df28-4073-a027-5c43dc86d2d7",
+      "created": "2026-01-11T07:01:50.233Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Re: Declined: Sphinx <> Amazon\n\nHi Jeremiah, Sorry to hear that, I'd still be very happy to catch up if that works on your end. If not, would you be open to introducing me to the right person? Best, Alex On Wed, Jan 07, 2026 at 8 ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌\r\n\r\nReminder returned\r\n\r\nTake me to Superhuman ( https://mail.superhuman.com )"
+    },
+    "expected": {
+      "email_tags": [],
+      "explanation": "Neutral - routine professional language, not genuine sentiment"
+    },
+    "metadata": {
+      "source_trace_file": "trace_071fbcfd-f7dc-4857-ace0-4667bffecfc3.json",
+      "root_span_id": "071fbcfd-f7dc-4857-ace0-4667bffecfc3",
+      "span_id": "071fbcfd-f7dc-4857-ace0-4667bffecfc3",
+      "created": "2026-01-11T06:59:59.875Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Re: Connecting Monaco <> Judgment Labs\n\nLooking forward to meeting you & your team soon! Looping in Alex Shan, our\r\nCEO, to this call.\r\n\r\nAndrew Li\r\nCo-Founder, Judgment Labs\r\njudgmentlabs.a <https://judgmentlabs.ai>i [image: LinkedIn]\r\n<https://www.linkedin.com/company/judgmentlabs/>[image: X]\r\n<https://x.com/JudgmentLabs>[image: GitHub]\r\n<https://github.com/JudgmentLabs/judgeval>"
+    },
+    "expected": {
+      "email_tags": [],
+      "explanation": "Neutral - routine professional language, not genuine sentiment"
+    },
+    "metadata": {
+      "source_trace_file": "trace_025df459-0475-42c8-b351-59d6e514c1de.json",
+      "root_span_id": "025df459-0475-42c8-b351-59d6e514c1de",
+      "span_id": "025df459-0475-42c8-b351-59d6e514c1de",
+      "created": "2026-01-11T07:09:49.491Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Re: Intro to Monoco\n\nHi Ashwini, so sorry for missing this call. For some reason my notification\r\nnever went through. Super sorry for that. Are you still available either\r\nnow or sometime tomorrow? Again very sorry, this was a genuine error on my\r\npart."
+    },
+    "expected": {
+      "email_tags": [],
+      "explanation": "No ooo, automated, bounced, or calendar_invite indicators. The message is a personal apology for missing a call with no promotional or system content, and sentiment is neutral/unclear, so no sentiment tag is applied."
+    },
+    "metadata": {
+      "source_trace_file": "trace_bbb1f505-e515-47d1-a7ac-871a73fdd575.json",
+      "root_span_id": "bbb1f505-e515-47d1-a7ac-871a73fdd575",
+      "span_id": "bbb1f505-e515-47d1-a7ac-871a73fdd575",
+      "created": "2026-01-11T07:03:50.152Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: A Book That Brought Back Memories of Old Friends- wsn\n\nHi Notifications, hope everything’s been feeling balanced this week.\r\n\r\nI recently finished reading a book that really made me think about the old friends we haven't caught up with in a while. It's called 'The Friendship Playlist,' and it's all about reconnecting with people who meant a lot to us. Made me wish we could all get together like old times. Have you come across anything lately that reminded you of our crew?\r\n\r\nLooking forward to your reply,\r\nDaniel Govea\r\nBaldur and Sons\r\n\r\nSent date # 2026-01-11 07:21:32"
+    },
+    "expected": {
+      "email_tags": [],
+      "explanation": "No auto-reply indicators (e.g., 'out of office'), no automated/mass-mail cues (no unsubscribe, 'view in browser', etc.), no calendar invitation structure, and no delivery failure indicators. The message is a personal outreach about a book and reconnecting with friends, with a warm but neutral tone. Therefore, no specific tags apply other than a neutral classification; sentiment is not clearly positive or negative."
+    },
+    "metadata": {
+      "source_trace_file": "trace_b51ba806-edd0-473f-8446-5a0921425427.json",
+      "root_span_id": "b51ba806-edd0-473f-8446-5a0921425427",
+      "span_id": "b51ba806-edd0-473f-8446-5a0921425427",
+      "created": "2026-01-11T07:21:49.131Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Re: the team building activity next week • lemwarmup\n\nHi,\r\n\r\nFrom what I understand it's supposed to be pretty casual. I think they're\r\naiming for something relaxed where people can just chat and connect without\r\ntoo much structure. At least that's what I've been told.\r\n\r\nI'm planning to stop by for a bit. It could be a nice break from the usual\r\nroutine.\r\n\r\nSee you there maybe?\r\n\r\nThanks,\r\nPauline"
+    },
+    "expected": {
+      "email_tags": [],
+      "explanation": "This is a casual, human reply about a team-building activity. There are no auto-reply indicators (ooo), no bounce/Delivery Failure indicators, and no calendar invitation content. The tone is neutral with a mildly positive note ('could be a nice break'), but it does not express explicit appreciation or strong positive sentiment, so no sentiment tags are applied."
+    },
+    "metadata": {
+      "source_trace_file": "trace_ac79732c-aa81-4ee4-bbc5-171dc042fc7f.json",
+      "root_span_id": "ac79732c-aa81-4ee4-bbc5-171dc042fc7f",
+      "span_id": "ac79732c-aa81-4ee4-bbc5-171dc042fc7f",
+      "created": "2026-01-11T06:51:48.850Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Re: Intro to Monoco\n\nI'll be on the call for the next few hours if you free up, otherwise I'm\r\nhappy to work around your schedule."
+    },
+    "expected": {
+      "email_tags": [],
+      "explanation": "No auto-reply (OOO), automated/mass email, bounced notification, or calendar invite detected. The message is a straightforward scheduling note with a neutral tone, and it does not express clear positive or negative sentiment."
+    },
+    "metadata": {
+      "source_trace_file": "trace_a8368832-500d-443b-bc3c-25ddab490179.json",
+      "root_span_id": "a8368832-500d-443b-bc3c-25ddab490179",
+      "span_id": "a8368832-500d-443b-bc3c-25ddab490179",
+      "created": "2026-01-11T07:03:49.750Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: feedback on presentation slides • lemwarmup\n\nHi Andrew,\r\n\r\nI finished the draft slides for the your company presentation next week.\r\nWould you mind taking a look when you have a chance?\r\n\r\nI'm particularly unsure about the section on market trends - it feels a bit\r\ndense. Also wondering if we need more visuals or if the current charts are\r\nclear enough.\r\n\r\nNo rush, but if you could review by Friday that would be helpful.\r\n\r\nThanks,\r\nAli"
+    },
+    "expected": {
+      "email_tags": [],
+      "explanation": "This is a normal internal email requesting feedback on presentation slides. It does not indicate an out-of-office auto-reply, a system/marketing automated message, a calendar invitation, or a delivery failure. The tone is neutral with mild politeness; there is no clear positive or negative sentiment expressed."
+    },
+    "metadata": {
+      "source_trace_file": "trace_935facc1-a0aa-444c-a4f6-753c62d9c00f.json",
+      "root_span_id": "935facc1-a0aa-444c-a4f6-753c62d9c00f",
+      "span_id": "935facc1-a0aa-444c-a4f6-753c62d9c00f",
+      "created": "2026-01-11T06:45:49.008Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Re: Sphinx <> Swile\n\nHello Alexandra, Bonne année! Maintenant que Q1 à bien commencé, je me suis dit que c'était un bon moment pour catch-up. Je suis à Paris cette semaine avant de repartir aux US en début de semaine ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌\r\n\r\nReminder returned\r\n\r\nTake me to Superhuman ( https://mail.superhuman.com )"
+    },
+    "expected": {
+      "email_tags": [],
+      "explanation": "No OOO (out of office), automated, bounced, or calendar invite indicators detected. The message is a casual, personal note in French/English about catching up while the sender is in Paris, with no calendar invitation or delivery failure present. Sentiment appears neutral; no explicit appreciation or strong emotion is expressed."
+    },
+    "metadata": {
+      "source_trace_file": "trace_92196ad3-6c43-4121-a07a-f3ab2855260e.json",
+      "root_span_id": "92196ad3-6c43-4121-a07a-f3ab2855260e",
+      "span_id": "92196ad3-6c43-4121-a07a-f3ab2855260e",
+      "created": "2026-01-11T06:59:48.798Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Re: Intro to Monoco\n\nMihail! Is this still a good time for you?"
+    },
+    "expected": {
+      "email_tags": [],
+      "explanation": "The message is a brief, neutral inquiry about scheduling; it does not indicate an 'out of office', automated/mass email, delivery failure, or a calendar invitation, and it contains no explicit positive or negative sentiment."
+    },
+    "metadata": {
+      "source_trace_file": "trace_4c0926ef-84d2-43b0-aa95-8737b9d199bc.json",
+      "root_span_id": "4c0926ef-84d2-43b0-aa95-8737b9d199bc",
+      "span_id": "4c0926ef-84d2-43b0-aa95-8737b9d199bc",
+      "created": "2026-01-11T07:03:49.067Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Re: Intro to Monoco\n\nTalk to you on Monday!"
+    },
+    "expected": {
+      "email_tags": [],
+      "explanation": "No indicators of OOO, automated, bounced, or calendar invite. The message is a simple, neutral note confirming a future conversation ('Talk to you on Monday!') without any of the flagged patterns."
+    },
+    "metadata": {
+      "source_trace_file": "trace_4366e175-6058-4bef-90b6-23fd564c3e06.json",
+      "root_span_id": "4366e175-6058-4bef-90b6-23fd564c3e06",
+      "span_id": "4366e175-6058-4bef-90b6-23fd564c3e06",
+      "created": "2026-01-11T07:07:51.517Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Re: Issues grouping llm cost by metadata prompt_name (Ankur said i should contact support)\n\nHey Jaiden, can we hop on a quick call to discuss these options? 5pm pst\r\nwork for me or noon today."
+    },
+    "expected": {
+      "email_tags": [],
+      "explanation": "No applicable tags detected. The message is a simple scheduling request to Jaiden (no auto-reply, no automated/content, no bounce, no calendar invite format, and no explicit sentiment)."
+    },
+    "metadata": {
+      "source_trace_file": "trace_36f053b6-3262-4c87-a4ef-018e22f4d7a1.json",
+      "root_span_id": "36f053b6-3262-4c87-a4ef-018e22f4d7a1",
+      "span_id": "36f053b6-3262-4c87-a4ef-018e22f4d7a1",
+      "created": "2026-01-11T06:29:51.169Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: the team building activity next week • lemwarmup\n\nGood morning,\n\nI saw the note about the team building activity next week and I'm trying to\nfigure out what to expect. Is it going to be one of those structured workshop\nthings or more of a casual hangout? I'm hoping for something low key but I know\nopinions vary on what makes a good team event.\n\nWhat's your sense of it? Are you planning to go?\n\nAndrew"
+    },
+    "expected": {
+      "email_tags": [],
+      "explanation": "No auto-reply, no calendar invite, no bounce, and no automated/marketing content. The message is a neutral, human inquiry about the upcoming team-building activity with no explicit positive or negative sentiment."
+    },
+    "metadata": {
+      "source_trace_file": "trace_2eb4eb83-53e2-46cb-afed-dd90fe84f475.json",
+      "root_span_id": "2eb4eb83-53e2-46cb-afed-dd90fe84f475",
+      "span_id": "2eb4eb83-53e2-46cb-afed-dd90fe84f475",
+      "created": "2026-01-11T06:51:49.098Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Re: Intro to Monoco\n\nNo worries Mihail! Unfortunately this week is pretty packed for me. Does\r\nMonday or Tuesday next week after 4 PM work for you?\r\n\r\nThanks!\r\nAshwini"
+    },
+    "expected": {
+      "email_tags": [],
+      "explanation": "The email is a normal scheduling reply. It is not an out-of-office auto-reply, not a system/marketing automation, not a bounced delivery notice, and not a calendar invitation. The tone is polite and neutral, with routine courtesy, but no explicit positive or negative sentiment beyond standard politeness."
+    },
+    "metadata": {
+      "source_trace_file": "trace_2608c216-4496-4859-a33f-2c0292feb3a1.json",
+      "root_span_id": "2608c216-4496-4859-a33f-2c0292feb3a1",
+      "span_id": "2608c216-4496-4859-a33f-2c0292feb3a1",
+      "created": "2026-01-11T07:07:50.824Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  }
+]

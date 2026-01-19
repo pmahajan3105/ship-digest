@@ -18,6 +18,15 @@ export interface LinearIssue {
   description: string;
   url: string;
   labels: string[];
+  project?: {
+    id: string;
+    name: string;
+  };
+  parent?: {
+    id: string;
+    identifier: string;
+    title: string;
+  };
 }
 
 export async function fetchLinearIssues(
@@ -71,13 +80,17 @@ export async function fetchLinearIssues(
     const labelPromises = foundIssues.map(async (issue) => {
       try {
         const labels = await issue.labels();
+        const project = await issue.project;
+        const parent = await issue.parent;
         return {
           id: issue.id,
           identifier: issue.identifier,
           title: issue.title,
           description: issue.description || '',
           url: issue.url,
-          labels: labels.nodes.map(l => l.name)
+          labels: labels.nodes.map(l => l.name),
+          project: project ? { id: project.id, name: project.name } : undefined,
+          parent: parent ? { id: parent.id, identifier: parent.identifier, title: parent.title } : undefined
         };
       } catch {
         return {

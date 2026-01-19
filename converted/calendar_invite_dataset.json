@@ -1,0 +1,135 @@
+[
+  {
+    "input": {
+      "email": "Subject: Accepted: Monaco holiday dinner @ Tue Dec 16, 2025 6:30pm - 8:30pm (PST) (Sam Blond)\n\nMihail Eric has accepted this invitation.\r\n\r\nMonaco holiday dinner\r\nTuesday Dec 16, 2025 ⋅ 6:30pm – 8:30pm\r\nPacific Time - Los Angeles\r\n\r\nLocation\r\nFogo de chao\r\n\r\nOrganizer\r\nSam Blond\r\nsam@monaco.com\r\n\r\nGuests\r\nSam Blond - organizer\r\nMihail Eric\r\n... (many guests)\r\n\r\n~~//~~\r\nInvitation from Google Calendar"
+    },
+    "expected": {
+      "email_tags": [
+        "calendar_invite"
+      ],
+      "explanation": "Calendar RSVP acceptance notification - calendar invite only, not automated"
+    },
+    "metadata": {
+      "source_trace_file": "trace_1e0db842-7f86-4e38-b13a-01b62dc9c37b.json",
+      "root_span_id": "1e0db842-7f86-4e38-b13a-01b62dc9c37b",
+      "span_id": "1e0db842-7f86-4e38-b13a-01b62dc9c37b",
+      "created": null,
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Invitation: Monaco / Braintrust - Commercial Review @ Wed Dec 10, 2025 12:30pm - 1pm (PST) (mihail@monaco.com)\n\nMonaco / Braintrust - Commercial Review\r\nWednesday Dec 10, 2025 ⋅ 12:30pm – 1pm\r\nPacific Time - Los Angeles\r\n\r\nJoin Zoom Meeting\r\nhttps://zoom.us/j/93529569422\r\n\r\nMihail - Hope you enjoyed the weekend, here is the calendar invite we discussed.\r\n\r\nWe will use the time to continue our conversation about pricing for enterprise.\r\n\r\nJaiden\r\n\r\nOrganizer\r\nJaiden Larsen\r\njaiden.larsen@braintrustdata.com\r\n\r\nGuests\r\nJaiden Larsen - organizer\r\nDrew Boisen\r\nmihail@monaco.com\r\n\r\n~~//~~\r\nInvitation from Google Calendar"
+    },
+    "expected": {
+      "email_tags": [
+        "calendar_invite"
+      ],
+      "explanation": "Calendar invitation with personalized human message - clearly not automated, just a calendar invite"
+    },
+    "metadata": {
+      "source_trace_file": "trace_56f8e77a-c743-462b-8e1d-12a04a58a8ba.json",
+      "root_span_id": "56f8e77a-c743-462b-8e1d-12a04a58a8ba",
+      "span_id": "56f8e77a-c743-462b-8e1d-12a04a58a8ba",
+      "created": null,
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Proposed new time: Mihail / Prashant @ Tue Dec 9, 2025 1pm - 1:30pm (EST) (Prashant Mahajan)\n\nMihail Eric has accepted this invitation and proposed a new time:\r\nTue Dec 9, 2025 3:30pm – 4pm\r\n\r\nMihail / Prashant\r\nTuesday Dec 9, 2025 ⋅ 1pm – 1:30pm\r\nEastern Time - New York\r\n\r\nJoin Zoom Meeting\r\nhttps://us06web.zoom.us/j/81365464395\r\n\r\nOrganizer\r\nPrashant Mahajan\r\nprashant@monaco.com\r\n\r\nGuests\r\nPrashant Mahajan - organizer\r\nMihail Eric\r\n\r\n~~//~~\r\nInvitation from Google Calendar"
+    },
+    "expected": {
+      "email_tags": [
+        "calendar_invite"
+      ],
+      "explanation": "Calendar reschedule proposal with human organizer - calendar invite only, not automated"
+    },
+    "metadata": {
+      "source_trace_file": "trace_580dc2a9-71cc-4e18-9ead-9a2ffafce293.json",
+      "root_span_id": "580dc2a9-71cc-4e18-9ead-9a2ffafce293",
+      "span_id": "580dc2a9-71cc-4e18-9ead-9a2ffafce293",
+      "created": null,
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Invitation: Monaco holiday dinner @ Tue Dec 16, 2025 6:30pm - 8:30pm (PST) (Mihail Eric)\n\nMonaco holiday dinner\r\nTuesday Dec 16, 2025 ⋅ 6:30pm – 8:30pm\r\nPacific Time - Los Angeles\r\n\r\nLocation\r\nFogo de chao\r\n\r\nOrganizer\r\nSam Blond\r\nsam@monaco.com\r\n\r\nGuests\r\nSam Blond - organizer\r\nAlex Hart\r\nRazi Rais\r\nMihail Eric\r\nPrashant Mahajan\r\n... (many guests)\r\n\r\n~~//~~\r\nInvitation from Google Calendar: https://calendar.google.com/calendar/"
+    },
+    "expected": {
+      "email_tags": [
+        "calendar_invite"
+      ],
+      "explanation": "Holiday dinner invitation with human organizer - calendar invite with human context, not automated"
+    },
+    "metadata": {
+      "source_trace_file": "trace_227664a9-fcb7-4e2f-8ba3-fdb4370cf0db.json",
+      "root_span_id": "227664a9-fcb7-4e2f-8ba3-fdb4370cf0db",
+      "span_id": "227664a9-fcb7-4e2f-8ba3-fdb4370cf0db",
+      "created": null,
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Invitation: Monaco <> Judgment Labs @ Thu Dec 11, 2025 9:30am - 10am (PST) (andrew@judgmentlabs.ai)\n\nMonaco <> Judgment Labs\r\nThursday Dec 11, 2025 ⋅ 9:30am – 10am\r\nPacific Time - Los Angeles\r\n\r\nJoin with Google Meet\r\nhttps://meet.google.com/mfx-xfeq-pwa?hs=224\r\n\r\nJoin by phone\r\n(US) +1 570-844-1084\r\nPIN: 794316284\r\n\r\nOrganizer\r\nMihail Eric\r\nmihail@monaco.com\r\n\r\nGuests\r\nMihail Eric - organizer\r\nYunshu Gao\r\nandrew@judgmentlabs.ai\r\nPrashant Mahajan\r\n\r\n~~//~~\r\nInvitation from Google Calendar: https://calendar.google.com/calendar/"
+    },
+    "expected": {
+      "email_tags": [
+        "calendar_invite"
+      ],
+      "explanation": "Calendar invitation with human organizer context - should not be tagged as automated"
+    },
+    "metadata": {
+      "source_trace_file": "trace_0e22b045-c5ea-460f-860a-d3802e16d27e.json",
+      "root_span_id": "0e22b045-c5ea-460f-860a-d3802e16d27e",
+      "span_id": "0e22b045-c5ea-460f-860a-d3802e16d27e",
+      "created": null,
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Invitation: Feedback Loops Workstream @ Thu Dec 4, 2025 3:30pm - 4pm (PST) (Tommy Hung)\n\nFeedback Loops Workstream\r\nThursday Dec 4, 2025 ⋅ 3:30pm – 4pm\r\nPacific Time - Los Angeles\r\n\r\nJoin with Google Meet\r\nhttps://meet.google.com/tvr-ztpa-jjm?hs=224\r\n\r\n\r\n\t\r\nJoin by phone\r\n(US) +1 386-401-8911\r\nPIN: 951311460\r\n\r\nMore phone numbers\r\nhttps://tel.meet/tvr-ztpa-jjm?pin=5025052591547&hs=0\r\n\r\n\r\nOrganizer\r\nMihail Eric\r\nmihail@monaco.com\r\n\r\nGuests\r\nMihail Eric - organizer\r\nRemy Afong\r\nMalay Desai\r\nTommy Hung\r\nView all guest info  \r\nhttps://calendar.google.com/calendar/event?action=VIEW&eid=M2hyc2h1cGVra2ltN2NmZzd1dDVlMDRvdTkgdG9tbXlAbW9uYWNvLmNvbQ&tok=MTcjbWloYWlsQG1vbmFjby5jb201NWZkMzlkN2U0ODhhYmJiOTYzNWU3MzQ5YjcxM2YyZDMxNGVmM2Ex&ctz=America%2FLos_Angeles&hl=en&es=1\r\n\r\nReply for tommy@monaco.com and view more details  \r\nhttps://calendar.google.com/calendar/event?action=VIEW&eid=M2hyc2h1cGVra2ltN2NmZzd1dDVlMDRvdTkgdG9tbXlAbW9uYWNvLmNvbQ&tok=MTcjbWloYWlsQG1vbmFjby5jb201NWZkMzlkN2U0ODhhYmJiOTYzNWU3MzQ5YjcxM2YyZDMxNGVmM2Ex&ctz=America%2FLos_Angeles&hl=en&es=1\r\nYour attendance is optional.\r\n\r\n~~//~~\r\nInvitation from Google Calendar: https://calendar.google.com/calendar/\r\n\r\nYou are receiving this email because you are subscribed to calendar  \r\nnotifications. To stop receiving these emails, go to  \r\nhttps://calendar.google.com/calendar/r/settings, select this calendar, and  \r\nchange \"Other notifications\".\r\n\r\nForwarding this invitation could allow any recipient to send a response to  \r\nthe organizer, be added to the guest list, invite others regardless of  \r\ntheir own invitation status, or modify your RSVP.\r\n\r\nLearn more https://support.google.com/calendar/answer/37135#forwarding"
+    },
+    "expected": {
+      "email_tags": [
+        "calendar_invite"
+      ],
+      "explanation": "This email is a Google Calendar invitation for a 'Feedback Loops Workstream' meeting, including Google Meet join link and dial-in details. It functions as a calendar notification/invitation (system-generated) rather than a direct human message, so it fits the calendar_invite category. No explicit sentiment is present."
+    },
+    "metadata": {
+      "source_trace_file": "trace_35eedda5-67f3-4275-bd41-ebb11f0fe516.json",
+      "root_span_id": "35eedda5-67f3-4275-bd41-ebb11f0fe516",
+      "span_id": "35eedda5-67f3-4275-bd41-ebb11f0fe516",
+      "created": "2026-01-11T06:29:58.195Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  },
+  {
+    "input": {
+      "email": "Subject: Invitation: Please review ML/AI roadmap for GA @ Fri Dec 5, 2025 4:15pm - 4:30pm (PST) (Mihail Eric)\n\nPlease review ML/AI roadmap for GA\r\nFriday Dec 5, 2025 ⋅ 4:15pm – 4:30pm\r\nPacific Time - Los Angeles\r\n\r\n\t\r\nJoin Zoom Meeting\r\nhttps://us06web.zoom.us/j/81284340545?pwd=338da66xUAe6ExVFfa5lyUKgrO3tZN.1&jst=2\r\n\r\nJoining instructions\r\nhttps://www.google.com/url?q=https://applications.zoom.us/addon/invitation/detail?meetingUuid%3DNoVq4ptzSo%252Bs%252FYL7EGqgAQ%253D%253D%26signature%3De3e75fcb9e914926b44239501983c791b29d2868d67bdb74b4c55ff825b4ff58%26v%3D1&sa=D&source=calendar&usg=AOvVaw20PfI7w9S5za3kgOV0crQf\r\n\t\r\nJoining notes\r\n------------\r\nZoom for G Suite Add-On Help\r\n------------\r\n\r\nMeeting host: prashant@monaco.com\r\n\r\nJoin Zoom Meeting:\r\nhttps://us06web.zoom.us/j/81284340545?pwd=338da66xUAe6ExVFfa5lyUKgrO3tZN.1&jst=2\r\n\r\n\r\nhttps://www.notion.so/2bcb6481a07a8129ae85c4508b27dc00?v=2bcb6481a07a80058368000c735fdde2&amp;source=copy_link\r\n\r\nOrganizer\r\nPrashant Mahajan\r\nprashant@monaco.com\r\n\r\nGuests\r\nPrashant Mahajan - organizer\r\nYunshu Gao\r\nArthur Shi\r\nMihail Eric\r\nMalay Desai\r\nView all guest info  \r\nhttps://calendar.google.com/calendar/event?action=VIEW&eid=NWJ2YnZqcDZsNHNlbG1manV2aHY2MDNmNDEgbWloYWlsQG1vbmFjby5jb20&tok=MTkjcHJhc2hhbnRAbW9uYWNvLmNvbWIyNjI2YmNjZTM1Y2Q5YzljZDQzNzIwMGNmMjk0Yzg4YTFmMjllM2U&ctz=America%2FLos_Angeles&hl=en&es=1\r\n\r\nReply for mihail@monaco.com and view more details  \r\nhttps://calendar.google.com/calendar/event?action=VIEW&eid=NWJ2YnZqcDZsNHNlbG1manV2aHY2MDNmNDEgbWloYWlsQG1vbmFjby5jb20&tok=MTkjcHJhc2hhbnRAbW9uYWNvLmNvbWIyNjI2YmNjZTM1Y2Q5YzljZDQzNzIwMGNmMjk0Yzg4YTFmMjllM2U&ctz=America%2FLos_Angeles&hl=en&es=1\r\nYour attendance is optional.\r\n\r\n~~//~~\r\nInvitation from Google Calendar: https://calendar.google.com/calendar/\r\n\r\nYou are receiving this email because you are subscribed to calendar  \r\nnotifications. To stop receiving these emails, go to  \r\nhttps://calendar.google.com/calendar/r/settings, select this calendar, and  \r\nchange \"Other notifications\".\r\n\r\nForwarding this invitation could allow any recipient to send a response to  \r\nthe organizer, be added to the guest list, invite others regardless of  \r\ntheir own invitation status, or modify your RSVP.\r\n\r\nLearn more https://support.google.com/calendar/answer/37135#forwarding"
+    },
+    "expected": {
+      "email_tags": [
+        "calendar_invite"
+      ],
+      "explanation": "This email is a Google Calendar invitation for a meeting (ML/AI roadmap review) with Zoom join details, organizer and attendees, and standard calendar forwarding notices. It does not contain auto-replies, bounces, or automated bulk content."
+    },
+    "metadata": {
+      "source_trace_file": "trace_05c0a068-e5b2-41c7-b100-0e056389055f.json",
+      "root_span_id": "05c0a068-e5b2-41c7-b100-0e056389055f",
+      "span_id": "05c0a068-e5b2-41c7-b100-0e056389055f",
+      "created": "2026-01-11T06:37:56.215Z",
+      "model": "gpt-5-nano",
+      "prompt_name": "email-tagger"
+    }
+  }
+]

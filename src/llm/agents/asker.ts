@@ -1,0 +1,88 @@
+import type { WeeklyDraftBundle, ShipItem } from '../../types/index.js';
+import { getAnthropic } from '../client.js';
+
+export interface PMQuestion {
+  shipItemId: string;
+  question: string;
+}
+
+export async function generatePMQuestions(
+  apiKey: string,
+  draft: WeeklyDraftBundle,
+  items: ShipItem[]
+): Promise<PMQuestion[]> {
+  const anthropic = getAnthropic(apiKey);
+  const prompt = buildAskerPrompt(draft, items);
+
+  const response = await anthropic.messages.create({
+    model: 'claude-haiku-4-5-20251001',
+    max_tokens: 1024,
+    messages: [
+      {
+        role: 'user',
+        content: prompt,
+      },
+    ],
+  });
+
+  if (!response.content || response.content.length === 0) {
+    return [];
+  }
+  const content = response.content[0];
+  if (content.type !== 'text') {
+    return [];
+  }
+
+  return parseAskerResponse(content.text);
+}
+
+function buildAskerPrompt(draft: WeeklyDraftBundle, items: ShipItem[]): string {
+  // Map highlights back to IDs to give context
+  // This is a simplification; in a real robust system we'd track IDs through the draft.
+  // For now, we provide the full item list and the draft text.
+
+  const itemsContext = items
+    .map((i) => `- [${i.id}] ${i.titleCustomer} (Status: ${i.status}, Missing: ${i.missingFields.join(', ')})`)
+    .join('\n');
+
+  const draftContext = JSON.stringify(draft.internal.highlights, null, 2);
+
+  return `You are the Editor of the Weekly Ship Brief.
+You have generated a draft, but some critical information might be missing from the **Highlights**.
+
+## The Draft Highlights
+${draftContext}
+
+## The Source Data
+${itemsContext}
+
+## Task
+Identify CRITICAL missing information for the **Highlights only**.
+- Do not ask about Improvements or Fixes.
+- Do not ask about fields that are already "good enough".
+- Focus on: Availability (is it live?), Talk Track (how to sell it?), and "Why it matters".
+
+If a Highlight corresponds to a Ship Item that has 'missingFields', you MUST ask about them.
+
+Return JSON:
+{
+  "questions": [
+    { "shipItemId": "uuid...", "question": "Please clarify..." }
+  ]
+}
+
+Rules:
+- Be polite but direct.
+- Max 1 question per item.
+- If everything looks good, return empty array.`;
+}
+
+function parseAskerResponse(text: string): PMQuestion[] {
+  const jsonMatch = text.match(/\{[\s\S]*\}/);
+  if (!jsonMatch) {
+    return [];
+  }
+
+  const parsed = JSON.parse(jsonMatch[0]) as { questions: PMQuestion[] };
+  return Array.isArray(parsed.questions) ? parsed.questions : [];
+}

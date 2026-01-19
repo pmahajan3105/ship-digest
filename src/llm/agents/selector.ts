@@ -1,0 +1,85 @@
+import type { ShipItem } from '../../types/index.js';
+import { getAnthropic } from '../client.js';
+
+export interface SelectionResult {
+  highlights: string[]; // Ship Item IDs
+  improvements: string[];
+  fixes: string[];
+}
+
+export async function selectWeeklyCandidates(
+  apiKey: string,
+  items: ShipItem[]
+): Promise<SelectionResult> {
+  const anthropic = getAnthropic(apiKey);
+  const prompt = buildSelectionPrompt(items);
+
+  const response = await anthropic.messages.create({
+    model: 'claude-haiku-4-5-20251001',
+    max_tokens: 1024,
+    messages: [
+      {
+        role: 'user',
+        content: prompt,
+      },
+    ],
+  });
+
+  if (!response.content || response.content.length === 0) {
+    throw new Error('Claude returned empty response for weekly selection');
+  }
+  const content = response.content[0];
+  if (content.type !== 'text') {
+    throw new Error('Unexpected response type from Claude for weekly selection');
+  }
+
+  return parseSelectionResponse(content.text);
+}
+
+function buildSelectionPrompt(items: ShipItem[]): string {
+  const itemsList = items
+    .map(
+      (item) =>
+        `- [${item.id}] ${item.titleCustomer} (Category: ${item.category}, Module: ${item.module})`
+    )
+    .join('\n');
+
+  return `You are the Editor of a weekly product release brief.
+Your job is to select the most impactful items from this list for the weekly update.
+
+## Candidates
+${itemsList}
+
+## Task
+1. Select **EXACTLY 3 Highlights** (Highest user impact, major features, big announcements). If fewer than 3 good highlights exist, select fewer, but never more than 3.
+2. Select **MAX 5 Improvements** (Nice-to-haves, polish, minor updates).
+3. Select **MAX 5 Fixes** (Important bug fixes, reliability wins).
+
+## Rules
+- You MUST return IDs from the list.
+- Do not invent items.
+- If you don't have enough items for a section, return fewer (or none).
+- Prioritize items with "Feature" category for Highlights.
+- Strict limit: Max 3 Highlights, Max 5 Improvements, Max 5 Fixes.
+
+Return JSON only:
+{
+  "highlights": ["id1", "id2", "id3"],
+  "improvements": ["id4", "id5"],
+  "fixes": ["id6", "id7"]
+}`;
+}
+
+function parseSelectionResponse(text: string): SelectionResult {
+  const jsonMatch = text.match(/\{[\s\S]*\}/);
+  if (!jsonMatch) {
+    throw new Error('No JSON found in selection response');
+  }
+
+  const parsed = JSON.parse(jsonMatch[0]) as SelectionResult;
+  return {
+    highlights: Array.isArray(parsed.highlights) ? parsed.highlights.slice(0, 3) : [],
+    improvements: Array.isArray(parsed.improvements) ? parsed.improvements.slice(0, 5) : [],
+    fixes: Array.isArray(parsed.fixes) ? parsed.fixes.slice(0, 5) : [],
+  };
+}
