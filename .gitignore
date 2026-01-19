@@ -29,3 +29,6 @@ coverage/
 
 # TypeScript cache
 *.tsbuildinfo
+
+# Temporary data
+converted/
