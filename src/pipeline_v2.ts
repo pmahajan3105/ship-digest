@@ -408,10 +408,6 @@ function buildShipItem(
     }
   }
 
-  if (!draft.availability) {
-    missingFields.add('availability');
-  }
-
   const status: ShipItemStatus = missingFields.size > 0 ? 'NEEDS_PM' : 'READY';
 
   return {
@@ -659,8 +655,6 @@ async function pollClarifications(
     if (updates.whoFor) nextMissing.delete('whoFor');
     if (updates.whyItMatters) nextMissing.delete('whyItMatters');
     if (updates.talkTrack) nextMissing.delete('talkTrack');
-    if (updates.availability) nextMissing.delete('availability');
-
     const missingFields = Array.from(nextMissing);
     const status: ShipItemStatus = missingFields.length === 0 ? 'READY' : 'NEEDS_PM';
 
@@ -707,10 +701,9 @@ function parseClarificationResponse(text: string): Partial<ShipItem> & { missing
   const whoFor = extract(2);
   const whyItMatters = extract(3);
   const talkTrack = extract(4);
-  const availability = extract(5);
   const missingItems = extractMissingItems(text);
 
-  if (!whatChanged && !whoFor && !whyItMatters && !talkTrack && !availability && (!missingItems || missingItems.length === 0)) {
+  if (!whatChanged && !whoFor && !whyItMatters && !talkTrack && (!missingItems || missingItems.length === 0)) {
     return null;
   }
 
@@ -719,7 +712,6 @@ function parseClarificationResponse(text: string): Partial<ShipItem> & { missing
     whoFor: whoFor || undefined,
     whyItMatters: whyItMatters || undefined,
     talkTrack: talkTrack || undefined,
-    availability: availability || undefined,
     missingItems,
   };
 }
@@ -774,7 +766,7 @@ function buildManualShipItem(title: string, context: ReturnType<typeof mergeCont
   const createdAt = new Date();
   const detectedModules = detectModules(title, context.modules);
   const module = detectedModules[0] || context.modules[0]?.name || 'General';
-  const missingFields = [...REQUIRED_FIELDS, 'availability'];
+  const missingFields = [...REQUIRED_FIELDS];
 
   return {
     id,

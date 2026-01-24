@@ -62,7 +62,7 @@ ${itemsContext}
 Identify CRITICAL missing information for the **Highlights only**.
 - Do not ask about Improvements or Fixes.
 - Do not ask about fields that are already "good enough".
-- Focus on: Availability (is it live?), Talk Track (how to sell it?), and "Why it matters".
+- Focus on: Talk Track (how to sell it?) and "Why it matters".
 
 If a Highlight corresponds to a Ship Item that has 'missingFields', you MUST ask about them.
 
@@ -71,7 +71,7 @@ If a Highlight corresponds to a Ship Item that has 'missingFields', you MUST ask
   "questions": [
     { 
       "shipItemId": "uuid...", 
-      "question": "For 'Bulk Delete', is this available to all users or behind a feature flag?" 
+      "question": "For 'Bulk Delete', what is the best talk track for GTM?" 
     }
   ]
 }

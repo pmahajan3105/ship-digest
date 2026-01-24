@@ -10,8 +10,7 @@ export function formatClarificationMessage(item: ShipItem): string {
     `1) What changed for the user?\n` +
     `2) Who is this for?\n` +
     `3) Why does it matter?\n` +
-    `4) Talk track (one-liner):\n` +
-    `5) Availability / rollout / docs?\n`;
+    `4) Talk track (one-liner):\n`;
 }
 
 export function formatWeeklyDraftPreview(

@@ -105,7 +105,7 @@ ${neverSay || '(none)'}
 - Categories: Feature (new capability), Improvement (existing better), Fix (bug/reliability).
 - Required fields: title, category, module, what changed, why it matters, who it's for, talk track, evidence links.
 - If any required fields are missing or unclear, include them in missingFields.
-- Do NOT invent rollout or availability. If unknown, leave availability empty and add to missingFields.
+- Do NOT invent rollout or availability. If unknown, leave availability empty.
 - Prefer ask-PM over guessing.
 
 ## Few-shot Examples
@@ -134,7 +134,7 @@ ${neverSay || '(none)'}
     "availability": "",
     "evidenceLinks": [{ "type": "linear", "label": "LIN-456", "url": "..." }],
     "confidence": 0.8,
-    "missingFields": ["availability"]
+    "missingFields": []
   }
 ]
 
