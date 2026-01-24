@@ -9,16 +9,32 @@
         "lead",
         "campaign",
         "outreach",
-        "sequence"
+        "sequence",
+        "email",
+        "gifting",
+        "template",
+        "template cloning",
+        "activation"
       ],
       "paths": []
     },
     {
-      "name": "Pipeline",
+      "name": "CRM",
       "keywords": [
+        "crm",
+        "contact",
+        "account",
+        "company",
+        "sync"
+      ],
+      "paths": []
+    },
+    {
+      "name": "Opportunities",
+      "keywords": [
+        "opportunity",
         "pipeline",
         "deal",
-        "opportunity",
         "stage",
         "forecast"
       ],
@@ -36,24 +52,14 @@
       "paths": []
     },
     {
-      "name": "CRM",
+      "name": "AI",
       "keywords": [
-        "crm",
-        "contact",
-        "account",
-        "company",
-        "sync"
-      ],
-      "paths": []
-    },
-    {
-      "name": "Chat",
-      "keywords": [
-        "chat",
-        "message",
-        "inbox",
-        "conversation",
-        "thread"
+        "ai",
+        "assistant",
+        "model",
+        "gpt",
+        "copilot",
+        "suggestion"
       ],
       "paths": []
     },
@@ -65,6 +71,72 @@
         "dashboard",
         "metric",
         "insight"
+      ],
+      "paths": []
+    },
+    {
+      "name": "Integrations",
+      "keywords": [
+        "integration",
+        "webhook",
+        "api",
+        "oauth",
+        "zapier",
+        "sync"
+      ],
+      "paths": []
+    },
+    {
+      "name": "Mailbox",
+      "keywords": [
+        "mailbox",
+        "inbox",
+        "email",
+        "thread"
+      ],
+      "paths": []
+    },
+    {
+      "name": "Chat",
+      "keywords": [
+        "chat",
+        "message",
+        "conversation",
+        "thread"
+      ],
+      "paths": []
+    },
+    {
+      "name": "Onboarding",
+      "keywords": [
+        "onboarding",
+        "setup",
+        "first run",
+        "template default",
+        "getting started"
+      ],
+      "paths": []
+    },
+    {
+      "name": "Home",
+      "keywords": [
+        "home",
+        "task",
+        "tasks",
+        "todo",
+        "priority",
+        "feed",
+        "home page"
+      ],
+      "paths": []
+    },
+    {
+      "name": "Settings",
+      "keywords": [
+        "settings",
+        "preference",
+        "preferences",
+        "configuration"
       ],
       "paths": []
     }

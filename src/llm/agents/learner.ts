@@ -31,7 +31,8 @@ export async function extractLearnings(
   }
 
   try {
-    return parseLearnings(content.text);
+    const parsed = parseLearnings(content.text);
+    return { newTerms: parsed.newTerms, newModules: [] };
   } catch (error) {
     console.warn('Failed to parse learnings, skipping:', error);
     return { newTerms: [], newModules: [] };
@@ -75,7 +76,7 @@ function buildLearningPrompt(
     })
     .join('\n\n---\n\n');
 
-  return `Analyze these releases (including PRs and Linear issues) and extract new glossary terms and modules.
+  return `Analyze these releases (including PRs and Linear issues) and extract new glossary terms only.
 
 EXISTING GLOSSARY:
 ${formatGlossary(existingGlossary)}
@@ -88,16 +89,13 @@ ${releaseContent}
 
 Task:
 1. Identify **new** technical terms or acronyms used in the text that are NOT in the existing glossary.
-2. Identify **new** product modules or feature areas that are NOT in the existing modules list.
 
 Return JSON:
 {
   "newTerms": [
     { "engTerm": "...", "gtmTerm": "..." }
   ],
-  "newModules": [
-    { "name": "...", "keywords": ["..."] }
-  ]
+  "newModules": []
 }
 
 Rules:
