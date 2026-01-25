@@ -18,6 +18,7 @@ export interface EvidenceLink {
 export interface ShipItem {
   id: string;
   createdAt: Date;
+  mergedAt?: Date;
   module: string;
   category: ShipItemCategory;
   titleCustomer: string;

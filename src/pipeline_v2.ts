@@ -46,14 +46,29 @@ const REQUIRED_FIELDS: Array<keyof ShipItemDraft> = [
 
 // --- 1. DAILY (Silent Extraction) ---
 export async function runDailyV2(config: Config): Promise<void> {
-  const since = subHours(new Date(), config.digestWindowHours);
-  console.log(`[v2] Fetching PRs merged since ${since.toISOString()}`);
+  const hasExplicitRange = Boolean(config.dailyStartDate || config.dailyEndDate);
+  if ((config.dailyStartDate && !config.dailyEndDate) || (!config.dailyStartDate && config.dailyEndDate)) {
+    throw new Error('Both DAILY_START_DATE and DAILY_END_DATE must be provided together.');
+  }
+  const windowStart = config.dailyStartDate ? new Date(config.dailyStartDate) : subHours(new Date(), config.digestWindowHours);
+  const windowEnd = config.dailyEndDate ? new Date(config.dailyEndDate) : new Date();
+  if (hasExplicitRange && (Number.isNaN(windowStart.getTime()) || Number.isNaN(windowEnd.getTime()))) {
+    throw new Error('Invalid DAILY_START_DATE or DAILY_END_DATE. Use YYYY-MM-DD format.');
+  }
+  if (hasExplicitRange && windowStart >= windowEnd) {
+    throw new Error('DAILY_START_DATE must be earlier than DAILY_END_DATE.');
+  }
+  if (hasExplicitRange) {
+    console.log(`[v2] Fetching PRs merged between ${windowStart.toISOString()} and ${windowEnd.toISOString()}`);
+  } else {
+    console.log(`[v2] Fetching PRs merged since ${windowStart.toISOString()}`);
+  }
 
   const db = getDb(config.tursoDbUrl, config.tursoAuthToken);
   await initializeSchema(db);
 
   // 1. Fetch & Prepare Data
-  const releases = await fetchAndEnrichReleases(config, since);
+  const releases = await fetchAndEnrichReleases(config, windowStart, windowEnd);
   if (releases.length === 0) {
     console.log('[v2] No PRs merged.');
     closeDb();
@@ -103,8 +118,18 @@ export async function runWeeklyV2(config: Config): Promise<void> {
   await initializeSchema(db);
 
   const windowDays = config.weeklyWindowDays || 7;
-  const windowStart = subDays(new Date(), windowDays);
-  const windowEnd = new Date();
+  const hasExplicitRange = Boolean(config.weeklyStartDate || config.weeklyEndDate);
+  if ((config.weeklyStartDate && !config.weeklyEndDate) || (!config.weeklyStartDate && config.weeklyEndDate)) {
+    throw new Error('Both WEEKLY_START_DATE and WEEKLY_END_DATE must be provided together.');
+  }
+  const windowStart = config.weeklyStartDate ? new Date(config.weeklyStartDate) : subDays(new Date(), windowDays);
+  const windowEnd = config.weeklyEndDate ? new Date(config.weeklyEndDate) : new Date();
+  if (hasExplicitRange && (Number.isNaN(windowStart.getTime()) || Number.isNaN(windowEnd.getTime()))) {
+    throw new Error('Invalid WEEKLY_START_DATE or WEEKLY_END_DATE. Use YYYY-MM-DD format.');
+  }
+  if (hasExplicitRange && windowStart >= windowEnd) {
+    throw new Error('WEEKLY_START_DATE must be earlier than WEEKLY_END_DATE.');
+  }
 
   // 1. Gather Items (NEW + NEEDS_PM + READY)
   // In the "Draft First" flow, we want *everything* from the week to let the selector decide.
@@ -125,14 +150,15 @@ export async function runWeeklyV2(config: Config): Promise<void> {
 
   // 2. Select Candidates (Agent 3)
   const selection = await selectWeeklyCandidates(config.anthropicApiKey, candidates);
+  const filledSelection = fillWeeklySelection(selection, candidates);
   const selectedIds = new Set([
-    ...selection.highlights,
-    ...selection.improvements,
-    ...selection.fixes
+    ...filledSelection.highlights,
+    ...filledSelection.improvements,
+    ...filledSelection.fixes
   ]);
   const selectedItems = candidates.filter((i) => selectedIds.has(i.id));
 
-  console.log(`[v2] Selected ${selectedItems.length} items for draft (Highlights: ${selection.highlights.length}, Improvements: ${selection.improvements.length}, Fixes: ${selection.fixes.length}).`);
+  console.log(`[v2] Selected ${selectedItems.length} items for draft (Highlights: ${filledSelection.highlights.length}, Improvements: ${filledSelection.improvements.length}, Fixes: ${filledSelection.fixes.length}).`);
 
   // 3. Cluster & Map Modules (Agent 4)
   const clusteredResult = await clusterShipItems(config.anthropicApiKey, selectedItems, context);
@@ -155,7 +181,7 @@ export async function runWeeklyV2(config: Config): Promise<void> {
   const weeklyId = uuidv4();
 
   // 5. Ask PM Questions (Agent 6) - Only for Highlights
-  const highlightItems = selectedItems.filter((i) => selection.highlights.includes(i.id));
+  const highlightItems = selectedItems.filter((i) => filledSelection.highlights.includes(i.id));
   const questions = await generatePMQuestions(config.anthropicApiKey, draftBundle, highlightItems);
 
   // 6. Save Draft
@@ -353,7 +379,7 @@ async function pollWeeklyThreadForMissingItems(
   }
 }
 
-async function fetchAndEnrichReleases(config: Config, since: Date): Promise<ReleaseItem[]> {
+async function fetchAndEnrichReleases(config: Config, since: Date, until?: Date): Promise<ReleaseItem[]> {
   let repos = config.repos;
   if (repos.length === 1 && repos[0] === '*') {
     repos = await listOrgRepos(config.githubToken, config.githubOrg);
@@ -368,9 +394,13 @@ async function fetchAndEnrichReleases(config: Config, since: Date): Promise<Rele
     }
   }
 
-  if (allPRs.length === 0) return [];
+  const filteredPRs = until
+    ? allPRs.filter((pr) => pr.mergedAt < until)
+    : allPRs;
 
-  const releases = groupPRsAsReleases(allPRs, config.githubOrg);
+  if (filteredPRs.length === 0) return [];
+
+  const releases = groupPRsAsReleases(filteredPRs, config.githubOrg);
   const linearApiKey = process.env.LINEAR_API_KEY;
   if (linearApiKey) {
     for (const release of releases) {
@@ -396,6 +426,7 @@ function buildShipItem(
 ): ShipItem {
   const id = uuidv4();
   const createdAt = new Date();
+  const mergedAt = getMergedAtFromReleases(releases);
   const evidenceLinks = draft.evidenceLinks && draft.evidenceLinks.length > 0
     ? draft.evidenceLinks
     : buildFallbackEvidenceLinks(releases);
@@ -407,12 +438,14 @@ function buildShipItem(
       missingFields.add(field);
     }
   }
+  missingFields.delete('availability');
 
   const status: ShipItemStatus = missingFields.size > 0 ? 'NEEDS_PM' : 'READY';
 
   return {
     id,
     createdAt,
+    mergedAt,
     module: draft.module || inferModuleFromReleases(releases, context),
     category: draft.category || 'Improvement',
     titleCustomer: draft.titleCustomer || 'Untitled change',
@@ -453,6 +486,16 @@ function buildFallbackEvidenceLinks(releases: ReleaseItem[]): ShipItem['evidence
     }
   }
   return links.slice(0, 5);
+}
+
+function getMergedAtFromReleases(releases: ReleaseItem[]): Date | undefined {
+  const mergedTimes = releases
+    .flatMap((release) => release.pullRequests || [])
+    .map((pr) => pr.mergedAt)
+    .filter((date): date is Date => Boolean(date));
+  if (mergedTimes.length === 0) return undefined;
+  const latest = Math.max(...mergedTimes.map((date) => date.getTime()));
+  return new Date(latest);
 }
 
 function groupPRsAsReleases(
@@ -759,6 +802,32 @@ function scoreShipItem(item: ShipItem): number {
   const linearBoost = item.evidenceLinks?.some((link) => link.type === 'linear') ? 0.5 : 0;
   const moduleBoost = item.module && item.module.toLowerCase() !== 'general' ? 0.25 : 0;
   return categoryScore + confidenceScore + linearBoost + moduleBoost;
+}
+
+function fillWeeklySelection(selection: { highlights: string[]; improvements: string[]; fixes: string[] }, items: ShipItem[]) {
+  const selected = new Set([...selection.highlights, ...selection.improvements, ...selection.fixes]);
+  const scored = items
+    .map((item) => ({ item, score: scoreShipItem(item) }))
+    .sort((a, b) => b.score - a.score);
+
+  const fill = (category: ShipItemCategory, existing: string[], limit: number) => {
+    if (existing.length >= limit) return existing;
+    const next = [...existing];
+    for (const entry of scored) {
+      if (next.length >= limit) break;
+      if (entry.item.category !== category) continue;
+      if (selected.has(entry.item.id)) continue;
+      selected.add(entry.item.id);
+      next.push(entry.item.id);
+    }
+    return next;
+  };
+
+  return {
+    highlights: selection.highlights.slice(0, 3),
+    improvements: fill('Improvement', selection.improvements.slice(0, 5), 5),
+    fixes: fill('Fix', selection.fixes.slice(0, 5), 5),
+  };
 }
 
 function buildManualShipItem(title: string, context: ReturnType<typeof mergeContexts>): ShipItem {

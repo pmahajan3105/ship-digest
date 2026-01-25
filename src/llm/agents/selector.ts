@@ -65,6 +65,12 @@ ${itemsList}
 - Prioritize items with "Feature" category for Highlights.
 - Prioritize items with High Confidence and READY status.
 - Strict limit: Max 3 Highlights, Max 5 Improvements, Max 5 Fixes.
+- For Highlights, prioritize customer-facing outcomes over internal infra.
+- Avoid items that are purely backend/refactor/internal tooling unless they clearly change user experience.
+- Prefer items with strong "Why it matters" and clear user benefit.
+- If two items describe the same feature, pick the stronger one as a Highlight and put the other in Improvements or drop it.
+- For Improvements, prioritize clear usability, speed, workflow efficiency, or quality-of-life gains.
+- Prefer Improvements that change a user workflow or remove friction (not purely internal cleanup).
 
 Return JSON only:
 {

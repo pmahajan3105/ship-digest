@@ -1,5 +1,27 @@
 import type { ShipItem, InternalWeeklyBrief, CustomerWeeklyNotes, WeeklyDraftBundle } from '../types/index.js';
 
+const BANNED_HIGHLIGHT_AUDIENCES = new Set([
+  'operations teams',
+  'customer success managers',
+  'admins',
+  'sales reps',
+  'demand gen teams',
+  'demand gen team',
+  'demand gen',
+  'demand generation teams',
+  'demand generation team',
+]);
+
+function sanitizeHighlightWhoFor(whoFor: string): string {
+  if (!whoFor) return 'Not specified';
+  const parts = whoFor
+    .split(/,|;|\/|\band\b/gi)
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0);
+  const filtered = parts.filter((part) => !BANNED_HIGHLIGHT_AUDIENCES.has(part.toLowerCase()));
+  return filtered.length > 0 ? filtered.join(', ') : 'Not specified';
+}
+
 export function formatClarificationMessage(item: ShipItem): string {
   return `:mag: *Ship Item needs PM context*\n` +
     `*Title:* ${item.titleCustomer}\n` +
@@ -19,9 +41,7 @@ export function formatWeeklyDraftPreview(
 ): string {
   return `*Weekly Ship Brief Drafts (${weekLabel})*\n\n` +
     `*Internal Weekly Brief*\n` +
-    formatInternalBrief(bundle.internal) +
-    `\n\n*Customer-ready Release Notes*\n` +
-    formatCustomerNotes(bundle.customer);
+    formatInternalBrief(bundle.internal);
 }
 
 export function formatWeeklyDraftBlocks(
@@ -59,7 +79,7 @@ export function formatWeeklyDraftBlocks(
       type: 'section',
       text: {
         type: 'mrkdwn',
-        text: '*Top 3 Highlights*'
+        text: '*Highlights*'
       }
     }
   ];
@@ -77,7 +97,7 @@ export function formatWeeklyDraftBlocks(
       elements: [
         {
           type: 'mrkdwn',
-          text: `*Why:* ${h.whyItMatters} | *Who:* ${h.whoFor}`
+          text: `*Why:* ${h.whyItMatters}`
         }
       ]
     });
@@ -132,34 +152,12 @@ export function formatWeeklyDraftBlocks(
     });
   }
 
-  blocks.push({ type: 'divider' });
-  blocks.push({
-    type: 'section',
-    text: {
-      type: 'mrkdwn',
-      text: '*Customer-ready Release Notes*'
-    }
-  });
-  
-  // Add customer highlights
-  const customerHighlights = bundle.customer.highlights
-    .map(h => `• *${h.title}* — ${h.detail}`)
-    .join('\n');
-    
-  blocks.push({
-    type: 'section',
-    text: {
-      type: 'mrkdwn',
-      text: `*Highlights*\n${customerHighlights || 'None'}`
-    }
-  });
-
   return blocks;
 }
 
 export function formatInternalBrief(internal: InternalWeeklyBrief): string {
   const highlights = internal.highlights
-    .map((h, i) => `${i + 1}) *${h.title}*\n• ${h.whatChanged}\n• Why it matters: ${h.whyItMatters}\n• Who it's for: ${h.whoFor}\n• Talk track: ${h.talkTrack}\n• Links: ${h.links.join(' | ')}`)
+    .map((h, i) => `${i + 1}) *${h.title}*\n• ${h.whatChanged}\n• Why it matters: ${h.whyItMatters}\n• Talk track: ${h.talkTrack}\n• Links: ${h.links.join(' | ')}`)
     .join('\n');
 
   const improvements = internal.improvements
@@ -174,7 +172,7 @@ export function formatInternalBrief(internal: InternalWeeklyBrief): string {
     ? `\n*Notes for GTM*\n${internal.notesForGtm.map((n) => `• ${n}`).join('\n')}`
     : '';
 
-  return `*${internal.title}*\n\n*Top 3 Highlights*\n${highlights}\n\n*More Improvements*\n${improvements || '• None'}\n\n*More Fixes*\n${fixes || '• None'}${notes}`;
+  return `*${internal.title}*\n\n*Highlights*\n${highlights}\n\n*More Improvements*\n${improvements || '• None'}\n\n*More Fixes*\n${fixes || '• None'}${notes}`;
 }
 
 export function formatCustomerNotes(customer: CustomerWeeklyNotes): string {

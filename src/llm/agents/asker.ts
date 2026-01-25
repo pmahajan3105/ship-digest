@@ -42,7 +42,10 @@ function buildAskerPrompt(draft: WeeklyDraftBundle, items: ShipItem[]): string {
   // For now, we provide the full item list and the draft text.
 
   const itemsContext = items
-    .map((i) => `- [${i.id}] ${i.titleCustomer} (Status: ${i.status}, Missing: ${i.missingFields.join(', ')})`)
+    .map((i) => {
+      const missing = i.missingFields.filter((field) => field !== 'availability');
+      return `- [${i.id}] ${i.titleCustomer} (Status: ${i.status}, Missing: ${missing.join(', ') || 'none'})`;
+    })
     .join('\n');
 
   const draftHighlights = draft.internal.highlights.map((h, i) => {
@@ -65,6 +68,7 @@ Identify CRITICAL missing information for the **Highlights only**.
 - Focus on: Talk Track (how to sell it?) and "Why it matters".
 
 If a Highlight corresponds to a Ship Item that has 'missingFields', you MUST ask about them.
+Do NOT ask about availability or rollout timing.
 
 ## Example Output
 {

@@ -1,4 +1,4 @@
-import type { ShipItem, ProductContext, WeeklyDraftBundle } from '../../types/index.js';
+import type { ShipItem, ProductContext, WeeklyDraftBundle, CustomerWeeklyNotes } from '../../types/index.js';
 import { getAnthropic } from '../client.js';
 import { formatGlossary } from '../../storage/context.js';
 
@@ -53,8 +53,6 @@ function buildDrafterPrompt(items: ShipItem[], context: ProductContext): string 
     .join('\n');
 
   const internalTone = context.internalTone || context.tone;
-  const customerTone = context.customerTone || context.tone;
-
   return `You are writing the Weekly Ship Brief.
 You have been given a curated list of Ship Items that have already been selected and clustered.
 
@@ -71,38 +69,25 @@ ${formatGlossary(context.glossary)}
 DO: ${internalTone.do.join('; ')}
 DON'T: ${internalTone.dont.join('; ')}
 
-## Customer Tone
-DO: ${customerTone.do.join('; ')}
-DON'T: ${customerTone.dont.join('; ')}
-
 ## Example Output (Good Highlight)
 Internal:
 {
   "title": "Bulk Delete Contacts",
   "whatChanged": "Added checkboxes to select multiple rows and a global delete action.",
   "whyItMatters": "Saves reps hours of manual cleanup time.",
-  "whoFor": "Sales Reps, Admins",
+  "whoFor": "Sales Reps, Sales Managers",
   "talkTrack": "Clean up your contact lists in seconds with our new bulk delete action.",
   "links": ["PR #123"]
-}
-
-Customer:
-{
-  "title": "Bulk Delete Contacts",
-  "detail": "You can now select multiple contacts and delete them all at once, making list cleanup much faster.",
-  "links": ["..."]
 }
 
 ## Selected Ship Items
 ${itemsText}
 
 ## Task
-Draft two outputs:
-1. **Internal Weekly Brief:** For Sales/CS/Execs. Includes "Talk Track", "Who it's for", and internal context.
-2. **Customer Release Notes:** Public-facing. Polished, benefit-focused, no internal jargon.
+Draft the **Internal Weekly Brief** only. It is used for Sales/CS/Execs and includes "Talk Track" and internal context.
 
 **Structure:**
-- **Highlights:** Detailed breakdown (What, Why, Who, Talk Track). **MAX 3 ITEMS**.
+- **Highlights:** Detailed breakdown (What, Why, Talk Track). **MAX 3 ITEMS**.
 - **Improvements:** Bulleted list (Title + 1 sentence). **MAX 5 ITEMS**.
 - **Fixes:** Bulleted list (Title + 1 sentence). **MAX 5 ITEMS**.
 
@@ -111,6 +96,8 @@ If the input list has more items than the limit, prioritize the most important o
 ## Rules
 - Do NOT invent availability if it says "unknown".
 - Use the provided links.
+- Avoid generic internal personas for highlights (operations teams, customer success managers, admins, sales reps, demand gen teams).
+- Do NOT include a "Who it's for" section in the highlights.
 - Strictly follow the JSON schema.
 
 Return JSON only:
@@ -134,18 +121,6 @@ Return JSON only:
       { "title": "...", "detail": "...", "links": ["..."] }
     ],
     "notesForGtm": ["..."]
-  },
-  "customer": {
-    "title": "What's New This Week",
-    "highlights": [
-      { "title": "...", "detail": "...", "links": ["..."] }
-    ],
-    "improvements": [
-      { "title": "...", "detail": "...", "links": ["..."] }
-    ],
-    "fixes": [
-      { "title": "...", "detail": "...", "links": ["..."] }
-    ]
   }
 }`;
 }
@@ -156,8 +131,14 @@ function parseDrafterResponse(text: string): WeeklyDraftBundle {
     throw new Error('No JSON found in drafter response');
   }
 
-  const parsed = parseJsonWithRepairs(rawJson) as WeeklyDraftBundle;
-  return parsed;
+  const parsed = parseJsonWithRepairs(rawJson) as Partial<WeeklyDraftBundle>;
+  if (!parsed.internal) {
+    throw new Error('Draft response missing internal brief');
+  }
+  return {
+    internal: parsed.internal,
+    customer: parsed.customer ?? buildEmptyCustomerNotes(),
+  };
 }
 
 async function repairWeeklyDraftJson(
@@ -185,18 +166,6 @@ async function repairWeeklyDraftJson(
       { "title": "...", "detail": "...", "links": ["..."] }
     ],
     "notesForGtm": ["..."]
-  },
-  "customer": {
-    "title": "What's New This Week",
-    "highlights": [
-      { "title": "...", "detail": "...", "links": ["..."] }
-    ],
-    "improvements": [
-      { "title": "...", "detail": "...", "links": ["..."] }
-    ],
-    "fixes": [
-      { "title": "...", "detail": "...", "links": ["..."] }
-    ]
   }
 }
 
@@ -205,7 +174,7 @@ Rules:
 - Each key appears once per object (remove duplicates; keep the most complete value).
 - Strings must be valid JSON strings (escape newlines).
 - If a value is incomplete, use the most complete version you can find.
-- If no valid draft exists, return {"internal":{"title":"","highlights":[],"improvements":[],"fixes":[],"notesForGtm":[]},"customer":{"title":"","highlights":[],"improvements":[],"fixes":[]}}.
+- If no valid draft exists, return {"internal":{"title":"","highlights":[],"improvements":[],"fixes":[],"notesForGtm":[]}}.
 
 RAW OUTPUT:
 \`\`\`
@@ -263,23 +232,11 @@ Schema:
       { "title": "...", "detail": "...", "links": ["..."] }
     ],
     "notesForGtm": ["..."]
-  },
-  "customer": {
-    "title": "What's New This Week",
-    "highlights": [
-      { "title": "...", "detail": "...", "links": ["..."] }
-    ],
-    "improvements": [
-      { "title": "...", "detail": "...", "links": ["..."] }
-    ],
-    "fixes": [
-      { "title": "...", "detail": "...", "links": ["..."] }
-    ]
   }
 }
 
 If the input is unusable, return:
-{"internal":{"title":"","highlights":[],"improvements":[],"fixes":[],"notesForGtm":[]},"customer":{"title":"","highlights":[],"improvements":[],"fixes":[]}}
+{"internal":{"title":"","highlights":[],"improvements":[],"fixes":[],"notesForGtm":[]}}
 
 RAW OUTPUT:
 \`\`\`
@@ -306,6 +263,15 @@ ${rawResponse}
   }
 
   return content.text;
+}
+
+function buildEmptyCustomerNotes(): CustomerWeeklyNotes {
+  return {
+    title: '',
+    highlights: [],
+    improvements: [],
+    fixes: [],
+  };
 }
 
 function extractJsonBlock(text: string): string | null {

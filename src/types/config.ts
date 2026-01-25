@@ -16,6 +16,10 @@ export interface Config {
   weeklyIncludeNeedsPm?: boolean;
   clarificationMaxItems?: number;
   silentMode?: boolean;
+  weeklyStartDate?: string;
+  weeklyEndDate?: string;
+  dailyStartDate?: string;
+  dailyEndDate?: string;
 }
 
 export interface ToneRules {

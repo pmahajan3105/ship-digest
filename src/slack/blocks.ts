@@ -1,6 +1,28 @@
 import { format, parseISO, subDays } from 'date-fns';
 import type { Digest, InternalWeeklyBrief } from '../types/index.js';
 
+const BANNED_HIGHLIGHT_AUDIENCES = new Set([
+  'operations teams',
+  'customer success managers',
+  'admins',
+  'sales reps',
+  'demand gen teams',
+  'demand gen team',
+  'demand gen',
+  'demand generation teams',
+  'demand generation team',
+]);
+
+function sanitizeHighlightWhoFor(whoFor: string): string {
+  if (!whoFor) return 'Not specified';
+  const parts = whoFor
+    .split(/,|;|\/|\band\b/gi)
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0);
+  const filtered = parts.filter((part) => !BANNED_HIGHLIGHT_AUDIENCES.has(part.toLowerCase()));
+  return filtered.length > 0 ? filtered.join(', ') : 'Not specified';
+}
+
 interface SlackBlock {
   type: string;
   text?: {
@@ -112,10 +134,10 @@ export function buildInternalBriefBlocks(internal: InternalWeeklyBrief): SlackBl
     type: 'section',
     text: {
       type: 'mrkdwn',
-      text: `*Top 3 Highlights*\n${internal.highlights
+      text: `*Highlights*\n${internal.highlights
         .map((h, idx) => {
           const links = h.links.length > 0 ? `\n• Links: ${h.links.join(' | ')}` : '';
-          return `${idx + 1}) *${h.title}*\n• ${h.whatChanged}\n• Why it matters: ${h.whyItMatters}\n• Who it's for: ${h.whoFor}\n• Talk track: ${h.talkTrack}${links}`;
+          return `${idx + 1}) *${h.title}*\n• ${h.whatChanged}\n• Why it matters: ${h.whyItMatters}\n• Talk track: ${h.talkTrack}${links}`;
         })
         .join('\n')}`,
     },

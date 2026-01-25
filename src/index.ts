@@ -45,6 +45,10 @@ function loadConfig(): Config {
     weeklyIncludeNeedsPm: process.env.WEEKLY_INCLUDE_NEEDS_PM === 'true',
     clarificationMaxItems: parseInt(process.env.CLARIFICATION_MAX_ITEMS || '5', 10),
     silentMode: process.env.SILENT_MODE === 'true',
+    weeklyStartDate: process.env.WEEKLY_START_DATE,
+    weeklyEndDate: process.env.WEEKLY_END_DATE,
+    dailyStartDate: process.env.DAILY_START_DATE,
+    dailyEndDate: process.env.DAILY_END_DATE,
   };
 }
 

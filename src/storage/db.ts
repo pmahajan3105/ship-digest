@@ -60,6 +60,7 @@ export async function initializeSchema(db: Client): Promise<void> {
     CREATE TABLE IF NOT EXISTS ship_items (
       id TEXT PRIMARY KEY,
       created_at TEXT NOT NULL,
+      merged_at TEXT,
       module TEXT NOT NULL,
       category TEXT NOT NULL,
       title_customer TEXT NOT NULL,
@@ -128,6 +129,17 @@ export async function initializeSchema(db: Client): Promise<void> {
     CREATE INDEX IF NOT EXISTS idx_weekly_releases_week ON weekly_releases(week_start, week_end);
     CREATE INDEX IF NOT EXISTS idx_context_entries_type_key ON context_entries(entry_type, entry_key);
   `);
+
+  await ensureShipItemsMergedAtColumn(db);
+}
+
+async function ensureShipItemsMergedAtColumn(db: Client): Promise<void> {
+  const result = await db.execute({ sql: 'PRAGMA table_info(ship_items)', args: [] });
+  const hasMergedAt = result.rows.some((row) => String(row.name) === 'merged_at');
+  if (!hasMergedAt) {
+    await db.execute({ sql: 'ALTER TABLE ship_items ADD COLUMN merged_at TEXT', args: [] });
+  }
+  await db.execute({ sql: 'CREATE INDEX IF NOT EXISTS idx_ship_items_merged ON ship_items(merged_at)', args: [] });
 }
 
 export async function saveDigest(
@@ -241,13 +253,14 @@ export async function saveShipItems(db: Client, items: ShipItem[]): Promise<void
   await db.batch(
     items.map((item) => ({
       sql: `INSERT INTO ship_items (
-          id, created_at, module, category, title_customer, what_changed, why_it_matters,
+          id, created_at, merged_at, module, category, title_customer, what_changed, why_it_matters,
           who_for, talk_track, availability, evidence_json, confidence, missing_fields,
           status, owner_pm, source_json
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       args: [
         item.id,
         item.createdAt.toISOString(),
+        item.mergedAt ? item.mergedAt.toISOString() : null,
         item.module,
         item.category,
         item.titleCustomer,
@@ -287,6 +300,7 @@ export async function updateShipItem(
   if (updates.whyItMatters) mapField('why_it_matters', updates.whyItMatters);
   if (updates.whoFor) mapField('who_for', updates.whoFor);
   if (updates.talkTrack) mapField('talk_track', updates.talkTrack);
+  if (updates.mergedAt) mapField('merged_at', updates.mergedAt.toISOString());
   if (updates.availability !== undefined) mapField('availability', updates.availability || null);
   if (updates.evidenceLinks) mapField('evidence_json', JSON.stringify(updates.evidenceLinks));
   if (updates.confidence !== undefined) mapField('confidence', updates.confidence);
@@ -333,13 +347,20 @@ export async function getShipItemsForWindow(
   windowEnd: Date,
   status?: ShipItemStatus
 ): Promise<ShipItem[]> {
-  const args: InValue[] = [windowStart.toISOString(), windowEnd.toISOString()];
-  let sql = `SELECT * FROM ship_items WHERE created_at >= ? AND created_at <= ?`;
+  const args: InValue[] = [
+    windowStart.toISOString(),
+    windowEnd.toISOString(),
+    windowStart.toISOString(),
+    windowEnd.toISOString(),
+  ];
+  let sql = `SELECT * FROM ship_items
+    WHERE (merged_at >= ? AND merged_at <= ?)
+       OR (merged_at IS NULL AND created_at >= ? AND created_at <= ?)`;
   if (status) {
     sql += ' AND status = ?';
     args.push(status);
   }
-  sql += ' ORDER BY created_at DESC';
+  sql += ' ORDER BY COALESCE(merged_at, created_at) DESC';
 
   const result = await db.execute({ sql, args });
   return result.rows.map((row) => parseShipItemRow(row));
@@ -529,6 +550,7 @@ function parseShipItemRow(row: Record<string, unknown>): ShipItem {
   return {
     id: row.id as string,
     createdAt: new Date(row.created_at as string),
+    mergedAt: row.merged_at ? new Date(row.merged_at as string) : undefined,
     module: row.module as string,
     category: row.category as ShipItem['category'],
     titleCustomer: row.title_customer as string,

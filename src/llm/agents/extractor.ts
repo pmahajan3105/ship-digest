@@ -107,6 +107,30 @@ ${neverSay || '(none)'}
 - If any required fields are missing or unclear, include them in missingFields.
 - Do NOT invent rollout or availability. If unknown, leave availability empty.
 - Prefer ask-PM over guessing.
+- Use customer-facing language in the title (avoid internal code names).
+- Do not create Ship Items for purely internal infra unless it clearly changes the customer experience.
+-
+## Fix vs Improvement decision rules
+- Use **Fix** when the PR description/title mentions bugs, regressions, failures, crashes, errors, incorrect behavior, or reliability issues.
+- Use **Fix** for reliability work even if it is not labeled as a bug.
+- Use **Improvement** for speed/UX/polish changes that are not repairing incorrect behavior.
+- If unsure between Fix and Improvement, choose **Fix** when user-impact is about correctness or reliability.
+- UI bug fixes (layout overlap, broken buttons, incorrect values, missing data) are **Fix**, not Improvement.
+- Data correctness issues (wrong counts, missing records, inaccurate metrics) are **Fix**.
+
+## Feature vs Improvement decision rules
+- Use **Feature** when it unlocks a new workflow/capability, new surface area, or new user-facing option.
+- Use **Improvement** when it enhances or refines an existing workflow without adding a new capability.
+- If the title says "add", "introduce", "launch", "new", or "now supports", it is usually a **Feature**.
+- If the title says "improve", "enhance", "optimize", "polish", "simplify", it is usually an **Improvement**.
+
+Examples:
+- "Fixes crash when exporting CSV" -> Fix
+- "Resolve 500 error on login" -> Fix
+- "Reduce dashboard load time" -> Improvement
+- "Add workspace roles & permissions" -> Feature
+- "Toolbar blocks table content in Tasks view" -> Fix
+- "Completed count not including RESPONDED" -> Fix
 
 ## Few-shot Examples
 [
@@ -124,6 +148,19 @@ ${neverSay || '(none)'}
     "missingFields": []
   },
   {
+    "titleCustomer": "Fix Tasks table toolbar overlap",
+    "category": "Fix",
+    "module": "Home",
+    "whatChanged": "Added toolbar-safe padding to Tasks and Accounts tables so headers don't cover rows.",
+    "whyItMatters": "Users can now view and interact with table content without UI elements blocking it.",
+    "whoFor": "All users",
+    "talkTrack": "We fixed a UI overlap issue so tables remain fully visible and usable.",
+    "availability": "",
+    "evidenceLinks": [{ "type": "pr", "label": "PR #456", "url": "..." }],
+    "confidence": 0.8,
+    "missingFields": []
+  },
+  {
     "titleCustomer": "Faster dashboard loading",
     "category": "Improvement",
     "module": "Reporting",
@@ -134,6 +171,19 @@ ${neverSay || '(none)'}
     "availability": "",
     "evidenceLinks": [{ "type": "linear", "label": "LIN-456", "url": "..." }],
     "confidence": 0.8,
+    "missingFields": []
+  },
+  {
+    "titleCustomer": "Fix email bounce tracking",
+    "category": "Fix",
+    "module": "Mailbox",
+    "whatChanged": "Resolved an issue where bounced emails were marked as delivered.",
+    "whyItMatters": "Improves email reporting accuracy so teams don't chase false positives.",
+    "whoFor": "Sales teams",
+    "talkTrack": "Bounce tracking is now accurate, so your email performance reports reflect reality.",
+    "availability": "",
+    "evidenceLinks": [{ "type": "pr", "label": "PR #789", "url": "..." }],
+    "confidence": 0.85,
     "missingFields": []
   }
 ]
