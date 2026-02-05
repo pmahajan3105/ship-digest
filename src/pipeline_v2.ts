@@ -1,7 +1,7 @@
 import { subHours, subDays } from 'date-fns';
 import { v4 as uuidv4 } from 'uuid';
-import type { Config, ReleaseItem, ShipItem, ShipItemDraft, ShipItemStatus } from './types/index.js';
-import { listOrgRepos, getOctokit, fetchMergedPRs } from './github/index.js';
+import type { Config, ReleaseItem, ShipItem, ShipItemDraft, ShipItemStatus, ShipItemCategory } from './types/index.js';
+import { listOrgRepos, getOctokit, fetchMergedPRs, fetchPullRequestMergedAt } from './github/index.js';
 import { loadProductContext, loadDynamicContext, mergeContexts, detectModules } from './storage/context.js';
 import {
   getDb,
@@ -134,7 +134,12 @@ export async function runWeeklyV2(config: Config): Promise<void> {
   // 1. Gather Items (NEW + NEEDS_PM + READY)
   // In the "Draft First" flow, we want *everything* from the week to let the selector decide.
   // We use `statuses` array just to be explicit, but effectively we want everything active.
-  const allItems = await getShipItemsForWindow(db, windowStart, windowEnd);
+  let allItems = await getShipItemsForWindow(db, windowStart, windowEnd);
+  const backfilled = await backfillMissingMergedAt(db, config, allItems);
+  if (backfilled > 0) {
+    // Re-fetch so the window reflects the newly backfilled mergedAt timestamps.
+    allItems = await getShipItemsForWindow(db, windowStart, windowEnd);
+  }
   
   // Filter out any that are explicitly 'PUBLISHED' or 'APPROVED' from previous runs if needed,
   // but generally 'NEW' | 'NEEDS_PM' | 'READY' are the candidates.
@@ -159,6 +164,9 @@ export async function runWeeklyV2(config: Config): Promise<void> {
   const selectedItems = candidates.filter((i) => selectedIds.has(i.id));
 
   console.log(`[v2] Selected ${selectedItems.length} items for draft (Highlights: ${filledSelection.highlights.length}, Improvements: ${filledSelection.improvements.length}, Fixes: ${filledSelection.fixes.length}).`);
+  if (config.dryRun) {
+    logCoverageSummary(candidates, selectedIds);
+  }
 
   // 3. Cluster & Map Modules (Agent 4)
   const clusteredResult = await clusterShipItems(config.anthropicApiKey, selectedItems, context);
@@ -215,7 +223,7 @@ export async function runWeeklyV2(config: Config): Promise<void> {
 
   // 7. Post Triage Message (Draft + Questions)
   if (config.dryRun) {
-    formatDryRunPreview(draftBundle, windowStart, windowEnd, questions, selection);
+    formatDryRunPreview(draftBundle, windowStart, windowEnd, questions, selection, candidates, selectedIds);
   } else {
     // Post to Slack
     if (config.slackBotToken && config.shipApprovalsChannelId) {
@@ -322,7 +330,9 @@ function formatDryRunPreview(
   start: Date,
   end: Date,
   questions: any[],
-  selection: any
+  selection: any,
+  candidates: ShipItem[],
+  selectedIds: Set<string>
 ) {
   console.log(`\n=== [v2] Weekly Draft Preview (${start.toLocaleDateString()} - ${end.toLocaleDateString()}) ===\n`);
   
@@ -334,9 +344,27 @@ function formatDryRunPreview(
 
   console.log(`\n--- Internal Brief ---\n`);
   console.log(formatInternalBrief(draft.internal));
-  
-  console.log(`\n--- Customer Notes ---\n`);
-  console.log(formatWeeklyDraftPreview(draft, 'Preview'));
+
+  const unselected = candidates.filter((item) => !selectedIds.has(item.id));
+  if (unselected.length > 0) {
+    console.log(`\n--- Also Shipped (Not in Top Picks) ---\n`);
+    const byCategory = new Map<ShipItemCategory, ShipItem[]>();
+    for (const item of unselected) {
+      const list = byCategory.get(item.category) || [];
+      list.push(item);
+      byCategory.set(item.category, list);
+    }
+    for (const [category, items] of byCategory) {
+      console.log(`*${category}*`);
+      items.slice(0, 10).forEach((item) => {
+        console.log(`- ${item.titleCustomer}`);
+      });
+      if (items.length > 10) {
+        console.log(`- ...and ${items.length - 10} more`);
+      }
+      console.log('');
+    }
+  }
 
   if (questions.length > 0) {
     console.log(`\n--- PM Questions (Thread) ---\n`);
@@ -346,6 +374,79 @@ function formatDryRunPreview(
   } else {
     console.log(`\n--- PM Questions ---\nNone needed!`);
   }
+}
+
+function logCoverageSummary(items: ShipItem[], selectedIds: Set<string>): void {
+  const total = items.length;
+  const selected = items.filter((item) => selectedIds.has(item.id));
+  const unselected = items.filter((item) => !selectedIds.has(item.id));
+
+  const countByCategory = (list: ShipItem[]) =>
+    list.reduce<Record<string, number>>((acc, item) => {
+      acc[item.category] = (acc[item.category] || 0) + 1;
+      return acc;
+    }, {});
+
+  const countByStatus = (list: ShipItem[]) =>
+    list.reduce<Record<string, number>>((acc, item) => {
+      acc[item.status] = (acc[item.status] || 0) + 1;
+      return acc;
+    }, {});
+
+  console.log(`\n=== [v2] Coverage Summary ===`);
+  console.log(`Total items in window: ${total}`);
+  console.log(`Selected: ${selected.length} | Unselected: ${unselected.length}`);
+  console.log(`By category (total):`, countByCategory(items));
+  console.log(`By category (selected):`, countByCategory(selected));
+  console.log(`By status (unselected):`, countByStatus(unselected));
+  console.log(`================================`);
+}
+
+async function backfillMissingMergedAt(
+  db: ReturnType<typeof getDb>,
+  config: Config,
+  items: ShipItem[]
+): Promise<number> {
+  const missing = items.filter(
+    (item) =>
+      !item.mergedAt &&
+      item.source?.repo &&
+      item.source.repo !== 'unknown' &&
+      item.source.repo !== 'pm_manual' &&
+      Array.isArray(item.source?.prNumbers) &&
+      item.source.prNumbers.length > 0
+  );
+  if (missing.length === 0) return 0;
+
+  const octokit = getOctokit(config.githubToken);
+  const cache = new Map<string, Date | null>();
+  let updated = 0;
+
+  for (const item of missing) {
+    const repo = item.source?.repo;
+    if (!repo) continue;
+    const mergedDates: Date[] = [];
+    for (const prNumber of item.source?.prNumbers || []) {
+      const key = `${repo}#${prNumber}`;
+      if (!cache.has(key)) {
+        const mergedAt = await fetchPullRequestMergedAt(octokit, config.githubOrg, repo, prNumber);
+        cache.set(key, mergedAt ?? null);
+      }
+      const mergedAt = cache.get(key);
+      if (mergedAt) mergedDates.push(mergedAt);
+    }
+    if (mergedDates.length === 0) continue;
+    const latest = new Date(Math.max(...mergedDates.map((date) => date.getTime())));
+    await updateShipItem(db, item.id, { mergedAt: latest });
+    item.mergedAt = latest;
+    updated += 1;
+  }
+
+  if (updated > 0) {
+    console.log(`[v2] Backfilled mergedAt for ${updated} items.`);
+  }
+
+  return updated;
 }
 
 async function pollWeeklyThreadForMissingItems(

@@ -70,6 +70,26 @@ export async function fetchMergedPRs(
   return mergedPRs;
 }
 
+export async function fetchPullRequestMergedAt(
+  octokit: Octokit,
+  owner: string,
+  repo: string,
+  pullNumber: number
+): Promise<Date | undefined> {
+  try {
+    const { data } = await octokit.rest.pulls.get({
+      owner,
+      repo,
+      pull_number: pullNumber,
+    });
+    if (!data.merged_at) return undefined;
+    return parseISO(data.merged_at);
+  } catch (error) {
+    console.warn(`Failed to fetch PR ${owner}/${repo}#${pullNumber}:`, error);
+    return undefined;
+  }
+}
+
 /**
  * Fetches merged PRs from all repos in an org.
  */

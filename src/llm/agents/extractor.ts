@@ -334,14 +334,43 @@ function normalizeShipItemDrafts(items: ShipItemDraft[]): ShipItemDraft[] {
       : 0.5;
 
     const missingFields = Array.isArray(item.missingFields) ? item.missingFields : [];
+    const category = inferFixCategory(item);
 
     return {
       ...item,
+      category,
       confidence,
       missingFields,
       evidenceLinks: item.evidenceLinks || [],
     };
   });
+}
+
+function inferFixCategory(item: ShipItemDraft): ShipItemDraft['category'] {
+  if (item.category === 'Fix') return item.category;
+  const text = `${item.titleCustomer || ''} ${item.whatChanged || ''} ${item.whyItMatters || ''}`.toLowerCase();
+  const fixSignals = [
+    'fix',
+    'fixed',
+    'bug',
+    'regression',
+    'crash',
+    'error',
+    'failure',
+    'incorrect',
+    'broken',
+    'doesn\'t',
+    'does not',
+    'not working',
+    'missing',
+    'null',
+    'timeout',
+    'overlap',
+    'z-index',
+    'toolbar',
+  ];
+  const hasFixSignal = fixSignals.some((signal) => text.includes(signal));
+  return hasFixSignal ? 'Fix' : item.category;
 }
 
 function salvageShipItems(raw: string): ShipItemDraft[] {
