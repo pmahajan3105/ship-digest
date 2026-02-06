@@ -1,5 +1,6 @@
 import type { ShipItem } from '../../types/index.js';
-import { getAnthropic } from '../client.js';
+import { getAnthropic, getAnthropicModel } from '../client.js';
+import { parseJsonObjectFromText, withRetry } from '../utils.js';
 
 export interface SelectionResult {
   highlights: string[]; // Ship Item IDs
@@ -14,16 +15,19 @@ export async function selectWeeklyCandidates(
   const anthropic = getAnthropic(apiKey);
   const prompt = buildSelectionPrompt(items);
 
-  const response = await anthropic.messages.create({
-    model: 'claude-haiku-4-5-20251001',
-    max_tokens: 1024,
-    messages: [
-      {
-        role: 'user',
-        content: prompt,
-      },
-    ],
-  });
+  const response = await withRetry(
+    () => anthropic.messages.create({
+      model: getAnthropicModel(),
+      max_tokens: 1024,
+      messages: [
+        {
+          role: 'user',
+          content: prompt,
+        },
+      ],
+    }),
+    { label: 'selectWeeklyCandidates' }
+  );
 
   if (!response.content || response.content.length === 0) {
     throw new Error('Claude returned empty response for weekly selection');
@@ -81,15 +85,15 @@ Return JSON only:
 }
 
 function parseSelectionResponse(text: string): SelectionResult {
-  const jsonMatch = text.match(/\{[\s\S]*\}/);
-  if (!jsonMatch) {
-    throw new Error('No JSON found in selection response');
+  try {
+    const parsed = parseJsonObjectFromText<SelectionResult>(text, 'weekly selection');
+    return {
+      highlights: Array.isArray(parsed.highlights) ? parsed.highlights.slice(0, 3) : [],
+      improvements: Array.isArray(parsed.improvements) ? parsed.improvements.slice(0, 5) : [],
+      fixes: Array.isArray(parsed.fixes) ? parsed.fixes.slice(0, 5) : [],
+    };
+  } catch (error) {
+    console.warn('[v2] Failed to parse weekly selection response, defaulting to empty selection:', error);
+    return { highlights: [], improvements: [], fixes: [] };
   }
-
-  const parsed = JSON.parse(jsonMatch[0]) as SelectionResult;
-  return {
-    highlights: Array.isArray(parsed.highlights) ? parsed.highlights.slice(0, 3) : [],
-    improvements: Array.isArray(parsed.improvements) ? parsed.improvements.slice(0, 5) : [],
-    fixes: Array.isArray(parsed.fixes) ? parsed.fixes.slice(0, 5) : [],
-  };
 }

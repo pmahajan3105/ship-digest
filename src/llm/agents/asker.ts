@@ -1,5 +1,6 @@
 import type { WeeklyDraftBundle, ShipItem } from '../../types/index.js';
-import { getAnthropic } from '../client.js';
+import { getAnthropic, getAnthropicModel } from '../client.js';
+import { parseJsonObjectFromText, withRetry } from '../utils.js';
 
 export interface PMQuestion {
   shipItemId: string;
@@ -14,16 +15,19 @@ export async function generatePMQuestions(
   const anthropic = getAnthropic(apiKey);
   const prompt = buildAskerPrompt(draft, items);
 
-  const response = await anthropic.messages.create({
-    model: 'claude-haiku-4-5-20251001',
-    max_tokens: 1024,
-    messages: [
-      {
-        role: 'user',
-        content: prompt,
-      },
-    ],
-  });
+  const response = await withRetry(
+    () => anthropic.messages.create({
+      model: getAnthropicModel(),
+      max_tokens: 1024,
+      messages: [
+        {
+          role: 'user',
+          content: prompt,
+        },
+      ],
+    }),
+    { label: 'generatePMQuestions' }
+  );
 
   if (!response.content || response.content.length === 0) {
     return [];
@@ -95,11 +99,11 @@ Rules:
 }
 
 function parseAskerResponse(text: string): PMQuestion[] {
-  const jsonMatch = text.match(/\{[\s\S]*\}/);
-  if (!jsonMatch) {
+  try {
+    const parsed = parseJsonObjectFromText<{ questions: PMQuestion[] }>(text, 'PM questions');
+    return Array.isArray(parsed.questions) ? parsed.questions : [];
+  } catch (error) {
+    console.warn('[v2] Failed to parse PM question response, defaulting to none:', error);
     return [];
   }
-
-  const parsed = JSON.parse(jsonMatch[0]) as { questions: PMQuestion[] };
-  return Array.isArray(parsed.questions) ? parsed.questions : [];
 }

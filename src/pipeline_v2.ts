@@ -1,5 +1,5 @@
 import { subHours, subDays } from 'date-fns';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 import type { Config, ReleaseItem, ShipItem, ShipItemDraft, ShipItemStatus, ShipItemCategory } from './types/index.js';
 import { listOrgRepos, getOctokit, fetchMergedPRs, fetchPullRequestMergedAt } from './github/index.js';
 import { loadProductContext, loadDynamicContext, mergeContexts, detectModules } from './storage/context.js';
@@ -33,6 +33,7 @@ import { postInternalBriefToSlack } from './slack/webhook.js';
 import { formatClarificationMessage, formatWeeklyDraftPreview, formatInternalBrief, formatWeeklyDraftBlocks } from './slack/formatters.js';
 import { postMessage, openDm, fetchThreadReplies, getPermalink } from './slack/client.js';
 import type { MergedPR } from './github/pulls.js';
+import { extractMissingItems, fillWeeklySelection, isCustomerFacingPr, scoreShipItem } from './pipeline/helpers.js';
 
 const REQUIRED_FIELDS: Array<keyof ShipItemDraft> = [
   'titleCustomer',
@@ -186,7 +187,7 @@ export async function runWeeklyV2(config: Config): Promise<void> {
 
   // 4. Compile Draft (Agent 5)
   const draftBundle = await compileWeeklyDraft(config.anthropicApiKey, selectedItems, context);
-  const weeklyId = uuidv4();
+  const weeklyId = randomUUID();
 
   // 5. Ask PM Questions (Agent 6) - Only for Highlights
   const highlightItems = selectedItems.filter((i) => filledSelection.highlights.includes(i.id));
@@ -210,7 +211,7 @@ export async function runWeeklyV2(config: Config): Promise<void> {
     clustersByModule.set(m.newModule, existing);
   }
   const dbClusters = Array.from(clustersByModule.entries()).map(([title, ids]) => ({
-    id: uuidv4(),
+    id: randomUUID(),
     title,
     shipItemIds: ids
   }));
@@ -502,7 +503,7 @@ async function fetchAndEnrichReleases(config: Config, since: Date, until?: Date)
   if (filteredPRs.length === 0) return [];
 
   const releases = groupPRsAsReleases(filteredPRs, config.githubOrg);
-  const linearApiKey = process.env.LINEAR_API_KEY;
+  const linearApiKey = config.linearApiKey;
   if (linearApiKey) {
     for (const release of releases) {
       const prText = release.pullRequests?.map((pr) => `${pr.title} ${pr.body}`).join(' ') || '';
@@ -515,7 +516,7 @@ async function fetchAndEnrichReleases(config: Config, since: Date, until?: Date)
 
 async function getFullContext(db: ReturnType<typeof getDb>) {
   const contextPath = new URL('../config/product.json', import.meta.url).pathname;
-  const staticContext = loadProductContext(contextPath);
+  const staticContext = await loadProductContext(contextPath);
   const dynamicContext = await loadDynamicContext(db);
   return mergeContexts(staticContext, dynamicContext);
 }
@@ -525,7 +526,7 @@ function buildShipItem(
   releases: ReleaseItem[],
   context: ReturnType<typeof mergeContexts>
 ): ShipItem {
-  const id = uuidv4();
+  const id = randomUUID();
   const createdAt = new Date();
   const mergedAt = getMergedAtFromReleases(releases);
   const evidenceLinks = draft.evidenceLinks && draft.evidenceLinks.length > 0
@@ -611,10 +612,11 @@ function groupPRsAsReleases(
   }
 
   const releases: ReleaseItem[] = [];
+  let releaseId = 1;
   for (const [repo, repoPrs] of prsByRepo) {
     const latestPR = repoPrs[0];
     releases.push({
-      id: Date.now(),
+      id: releaseId++,
       repo,
       tagName: `${repoPrs.length} PRs merged`,
       name: `${repo} - ${repoPrs.length} PRs`,
@@ -635,52 +637,6 @@ function groupPRsAsReleases(
   }
 
   return releases;
-}
-
-function isCustomerFacingPr(pr: { title: string; body: string }): boolean {
-  const text = `${pr.title} ${pr.body}`.toLowerCase();
-  const blocked = [
-    'refactor',
-    'chore',
-    'lint',
-    'format',
-    'formatting',
-    'ci',
-    'ci/cd',
-    'build',
-    'pipeline',
-    'deploy',
-    'deployment',
-    'release',
-    'tests',
-    'test:',
-    'unit test',
-    'integration test',
-    'e2e',
-    'observability',
-    'monitoring',
-    'rum',
-    'apm',
-    'dependabot',
-    'bump',
-    'sentry',
-    'datadog',
-    'rollbar',
-    'metrics',
-    'telemetry',
-    'tracing',
-    'logging',
-    'log',
-    'source map',
-    'sourcemap',
-    'infra',
-    'terraform',
-    'cloudfront',
-    'lambda',
-    'auth0',
-    'migration',
-  ];
-  return !blocked.some((pattern) => text.includes(pattern));
 }
 
 // Keep these functions for legacy/compatibility if needed, but they are not used in Silent Mode
@@ -860,34 +816,6 @@ function parseClarificationResponse(text: string): Partial<ShipItem> & { missing
   };
 }
 
-function extractMissingItems(text: string): string[] {
-  const lines = text.split('\n');
-  const items: string[] = [];
-  for (let i = 0; i < lines.length; i += 1) {
-    const line = lines[i];
-    const headerMatch = line.match(/^\s*missing\s*(items)?\s*:\s*(.*)$/i);
-    if (headerMatch) {
-      const inline = headerMatch[2]?.trim();
-      if (inline) {
-        items.push(...inline.split(/[,;]+/).map((v) => v.trim()).filter(Boolean));
-      } else {
-        for (let j = i + 1; j < lines.length; j += 1) {
-          const next = lines[j];
-          if (!next.trim()) break;
-          const bulletMatch = next.match(/^\s*[-*•]\s+(.*)$/);
-          if (bulletMatch) {
-            items.push(bulletMatch[1].trim());
-          } else {
-            break;
-          }
-        }
-      }
-      break;
-    }
-  }
-  return items;
-}
-
 function selectClarificationItems(items: ShipItem[], config: Config): ShipItem[] {
   const maxItems = config.clarificationMaxItems && config.clarificationMaxItems > 0
     ? config.clarificationMaxItems
@@ -897,42 +825,8 @@ function selectClarificationItems(items: ShipItem[], config: Config): ShipItem[]
   return scored.slice(0, maxItems).map((entry) => entry.item);
 }
 
-function scoreShipItem(item: ShipItem): number {
-  const categoryScore = item.category === 'Feature' ? 3 : item.category === 'Improvement' ? 2 : 1;
-  const confidenceScore = item.confidence || 0;
-  const linearBoost = item.evidenceLinks?.some((link) => link.type === 'linear') ? 0.5 : 0;
-  const moduleBoost = item.module && item.module.toLowerCase() !== 'general' ? 0.25 : 0;
-  return categoryScore + confidenceScore + linearBoost + moduleBoost;
-}
-
-function fillWeeklySelection(selection: { highlights: string[]; improvements: string[]; fixes: string[] }, items: ShipItem[]) {
-  const selected = new Set([...selection.highlights, ...selection.improvements, ...selection.fixes]);
-  const scored = items
-    .map((item) => ({ item, score: scoreShipItem(item) }))
-    .sort((a, b) => b.score - a.score);
-
-  const fill = (category: ShipItemCategory, existing: string[], limit: number) => {
-    if (existing.length >= limit) return existing;
-    const next = [...existing];
-    for (const entry of scored) {
-      if (next.length >= limit) break;
-      if (entry.item.category !== category) continue;
-      if (selected.has(entry.item.id)) continue;
-      selected.add(entry.item.id);
-      next.push(entry.item.id);
-    }
-    return next;
-  };
-
-  return {
-    highlights: selection.highlights.slice(0, 3),
-    improvements: fill('Improvement', selection.improvements.slice(0, 5), 5),
-    fixes: fill('Fix', selection.fixes.slice(0, 5), 5),
-  };
-}
-
 function buildManualShipItem(title: string, context: ReturnType<typeof mergeContexts>): ShipItem {
-  const id = uuidv4();
+  const id = randomUUID();
   const createdAt = new Date();
   const detectedModules = detectModules(title, context.modules);
   const module = detectedModules[0] || context.modules[0]?.name || 'General';

@@ -11,7 +11,9 @@
     "daily:silent": "RUN_MODE=daily_v2 SILENT_MODE=true tsx src/index.ts",
     "weekly:triage": "RUN_MODE=weekly_v2 tsx src/index.ts",
     "weekly:publish": "RUN_MODE=publish_v2 tsx src/index.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "keywords": [
     "github",
@@ -26,16 +28,14 @@
     "@libsql/client": "^0.10.0",
     "@linear/sdk": "^69.0.0",
     "@octokit/rest": "^21.0.0",
-    "@sqlitecloud/drivers": "^1.0.715",
     "date-fns": "^3.6.0",
-    "dotenv": "^16.4.0",
-    "uuid": "^10.0.0"
+    "dotenv": "^16.4.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
-    "@types/uuid": "^10.0.0",
     "tsx": "^4.19.0",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "vitest": "^4.0.18"
   },
   "engines": {
     "node": ">=20.0.0"

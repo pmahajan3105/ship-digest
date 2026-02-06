@@ -10,6 +10,7 @@ export interface Config {
   tursoAuthToken: string;
   slackBotToken?: string;
   shipApprovalsChannelId?: string;
+  linearApiKey?: string;
   runMode?: 'daily' | 'daily_v2' | 'weekly_v2' | 'publish_v2';
   weeklyWindowDays?: number;
   weeklyReleaseId?: string;

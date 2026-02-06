@@ -54,7 +54,9 @@ SHIP_APPROVALS_CHANNEL_ID=C...  # Channel ID for internal triage
 
 # Optional
 LINEAR_API_KEY=lin_api_xxxx     # Enable Linear issue integration
+LINEAR_KEY_PREFIXES=IRW,UIP     # Allowed Linear prefixes for key extraction
 DIGEST_WINDOW_HOURS=24          # Time window (default: 24)
+ANTHROPIC_MODEL=claude-haiku-4-5-20251001 # Model override (e.g. claude-sonnet-4-5-20250929)
 DRY_RUN=false                   # Skip Slack posting if true
 SILENT_MODE=false               # If true, saves to DB but skips Slack (for daily_v2)
 ```
@@ -137,6 +139,7 @@ npm install          # Install dependencies
 npm run build        # Compile TypeScript
 npm run dev          # Run with tsx (development)
 npm start            # Run compiled JS (production)
+npm test             # Run unit tests (vitest)
 
 # v2 Workflows
 npm run daily:silent   # Run silent daily extraction

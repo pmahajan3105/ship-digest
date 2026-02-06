@@ -46,9 +46,10 @@ export async function fetchMergedPRs(
 
         const mergedAt = parseISO(pr.merged_at);
 
-        // Stop if we've gone past our time window
+        // We cannot safely early-exit here because API sorting is by "updated",
+        // not "merged_at". A recently-updated old PR can appear before newer merges.
         if (!isAfter(mergedAt, since)) {
-          return mergedPRs;
+          continue;
         }
 
         mergedPRs.push({

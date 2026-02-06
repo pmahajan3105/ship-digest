@@ -1,4 +1,5 @@
-import { readFileSync, existsSync } from 'fs';
+import { constants as fsConstants } from 'fs';
+import { access, readFile } from 'fs/promises';
 import type { Client } from '@libsql/client';
 import type { ProductContext, LearnedModule, ContextEntry, ToneRules } from '../types/index.js';
 import { getLearnedGlossary, getLearnedModules, getContextEntries } from './db.js';
@@ -24,14 +25,16 @@ const DEFAULT_CONTEXT: ProductContext = {
   approvedTalkTracks: [],
 };
 
-export function loadProductContext(configPath: string): ProductContext {
-  if (!existsSync(configPath)) {
+export async function loadProductContext(configPath: string): Promise<ProductContext> {
+  try {
+    await access(configPath, fsConstants.F_OK);
+  } catch {
     console.warn(`Product context file not found at ${configPath}, using defaults`);
     return DEFAULT_CONTEXT;
   }
 
   try {
-    const content = readFileSync(configPath, 'utf-8');
+    const content = await readFile(configPath, 'utf-8');
     const parsed = JSON.parse(content) as Partial<ProductContext>;
 
     // Merge with defaults to ensure all fields are present

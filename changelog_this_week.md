@@ -1,47 +1,43 @@
 # Weekly Changelog (Last 7 Days)
 
-**Window:** 2026-01-23 → 2026-01-30  
-**Generated:** 2026-01-30
+**Window:** 2026-01-30 -> 2026-02-06  
+**Generated:** 2026-02-06  
+**Run mode:** `daily:silent` + `weekly:triage` (`DRY_RUN=true`)  
+**Model:** `claude-sonnet-4-5-20250929`
 
 # **Highlights**
 
-### **1) Template Cloning & Instant Activation**
-Added ability to clone existing templates and immediately activate them when creating campaigns. Updated the template menu UI to a 3‑dot dropdown for better organization.
+### **1) Contact Custom Fields Now Available Across Core Workflows**
+Contact custom fields are now available in settings, supported in CSV ingestion, visible in contact tables, and usable in downstream sequence/template workflows.
 
-**Why:** Eliminates time spent recreating similar templates from scratch. Teams can duplicate proven templates and deploy them instantly.
+**Why:** Teams can model account/contact data to their process without spreadsheet side systems.
 
-**Talk Track:** Stop recreating the same templates. Clone what works and activate instantly when building campaigns—cut template setup time dramatically.
+**Talk Track:** You can now define contact custom fields once and use them end-to-end across imports, views, and execution workflows.
 
-### **2) Company Merge & Review Queue for Data Cleanup**
-Launched a company review queue API (list + reject) and a new company merge service to consolidate duplicate records in a single workflow.
+### **2) AI Summaries Added to Home Nudges**
+Home page nudges now include AI-generated summaries that explain context and next-step intent.
 
-**Why:** Gives teams systematic control over data quality. Instead of hunting duplicates manually, you can review flagged companies and merge them—keeping the database clean and analytics accurate.
+**Why:** Reps can triage daily work faster with fewer clicks and less context switching.
 
-**Talk Track:** Your company data is now manageable. Review flagged duplicates in a dedicated queue and merge them with one action—no more scattered records throwing off your pipeline metrics.
+**Talk Track:** Home is more actionable now; AI summaries make it easier to decide what to do next immediately.
 
-### **3) Home Page Performance & Account Status Visibility**
-Optimized the home API with faster data structures and added an account status field directly to the home actions view.
+### **3) Task + Meeting Details Are Mobile-Responsive**
+Task and meeting detail pages now adapt to mobile/tablet layouts using tabbed patterns.
 
-**Why:** Faster load times for large account lists plus immediate context in the daily view—less clicking between screens to understand account health.
+**Why:** Better usability for on-the-go reps and managers working off smaller screens.
 
-**Talk Track:** Your home page now loads faster and shows account status at a glance—get context instantly without extra clicks.
+**Talk Track:** Monaco task and meeting workflows now work cleanly on mobile without layout friction.
 
 # **Improvements**
-- **Template Menu Clarity** — Updated template menu copy and icons for more intuitive navigation and labeling.
-- **Chat Tool Documentation** — Clarified meeting search tool behavior in AI chat to reduce confusion about which tool to use.
-- **Organization Timezone Defaulting** — Task datetime conversion now defaults to the organization timezone when none is provided (reduces scheduling mistakes).
-- **Home Page Task Prioritization** — Manual tasks and meeting follow‑ups are surfaced at the top of Home so reps don’t miss critical items.
+- **Do-Not-Contact in CSV Uploads** — CSV contact uploads now support `do_not_contact` values for compliance-safe list operations.
+- **Home Action UX Context** — Added/updated action metadata and home UI elements to improve prioritization clarity.
+- **Entity Detail Layout Polish** — Responsive and skeleton/loading refinements across task/meeting detail surfaces.
+- **Sequence/Template Editing QoL** — Subject preview and template rendering defaults were improved for messaging workflows.
 
 # **Fixes**
-- **Chat Disclaimer** — Added a disclaimer to set expectations about capabilities and limitations.
-- **Tables No Longer Hidden by Toolbar** — Fixed toolbar overlap so table content remains visible and usable during browsing and bulk actions.
+- **ICP Visibility Restored** — Account ICP signals are visible again by default.
+- **Task Response Correctness** — Fixed response-state edge cases to prevent duplicate/incorrect task response behavior.
+- **Unipile Mapping/Reliability Fixes** — Addressed user mapping/connectivity edge cases in Unipile-driven flows.
 
-# **Also Shipped (Not in Top Highlights)**
-- **Do Not Contact Editable in UI** — Manage contact “do not contact” status directly in the app instead of via API.
-- **Default Sequence Template** — Set a default sequence template once and have it applied automatically to new sequences.
-- **Firmographic Tier Overrides** — Added endpoints and workflow support to customize firmographic tiers to better match ICP scoring.
-
-# **Notes for GTM**
-- Template cloning is a quick win—lead with time savings in demos.
-- Company merge + review queue is a strong data hygiene story tied to accurate pipeline forecasting.
-- Home performance + account status makes the product feel faster and more contextual—good for adoption.
+# **Also Shipped (Not in Top Picks)**
+- Restriction of contact custom fields to checkbox type for schema consistency.
