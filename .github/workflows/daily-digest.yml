@@ -1,4 +1,4 @@
-name: Daily Ship Digest
+name: Daily Ship Item Extraction
 
 on:
   schedule:
@@ -21,7 +21,7 @@ on:
         type: string
 
 jobs:
-  digest:
+  daily_silent:
     runs-on: ubuntu-latest
 
     steps:
@@ -40,8 +40,8 @@ jobs:
       - name: Build TypeScript
         run: npm run build
 
-      - name: Run Ship Digest
-        run: npm start
+      - name: Run Daily Silent Extraction (v2)
+        run: npm run daily:silent
         env:
           GITHUB_TOKEN: ${{ secrets.GH_PAT }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -52,3 +52,5 @@ jobs:
           GITHUB_REPOS: ${{ vars.TARGET_REPOS }}
           DIGEST_WINDOW_HOURS: ${{ inputs.window_hours || '24' }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}

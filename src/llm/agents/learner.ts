@@ -1,6 +1,7 @@
 import type { ProductContext, ReleaseItem, Learnings } from '../../types/index.js';
-import { getAnthropic } from '../client.js';
+import { getAnthropic, getAnthropicModel } from '../client.js';
 import { formatGlossary } from '../../storage/context.js';
+import { parseJsonObjectFromText, withRetry } from '../utils.js';
 
 export async function extractLearnings(
   apiKey: string,
@@ -11,16 +12,19 @@ export async function extractLearnings(
   const anthropic = getAnthropic(apiKey);
   const prompt = buildLearningPrompt(releases, existingGlossary, existingModules);
 
-  const response = await anthropic.messages.create({
-    model: 'claude-haiku-4-5-20251001',
-    max_tokens: 1024,
-    messages: [
-      {
-        role: 'user',
-        content: prompt,
-      },
-    ],
-  });
+  const response = await withRetry(
+    () => anthropic.messages.create({
+      model: getAnthropicModel(),
+      max_tokens: 1024,
+      messages: [
+        {
+          role: 'user',
+          content: prompt,
+        },
+      ],
+    }),
+    { label: 'extractLearnings' }
+  );
 
   if (!response.content || response.content.length === 0) {
     return { newTerms: [], newModules: [] };
@@ -105,12 +109,7 @@ Rules:
 }
 
 function parseLearnings(text: string): Learnings {
-  const jsonMatch = text.match(/\{[\s\S]*\}/);
-  if (!jsonMatch) {
-    throw new Error('No JSON found in learnings response');
-  }
-
-  const parsed = JSON.parse(jsonMatch[0]) as Learnings;
+  const parsed = parseJsonObjectFromText<Learnings>(text, 'learnings');
   return {
     newTerms: Array.isArray(parsed.newTerms) ? parsed.newTerms : [],
     newModules: Array.isArray(parsed.newModules) ? parsed.newModules : [],

@@ -1,6 +1,7 @@
 import type { ShipItem, ProductContext, WeeklyDraftBundle, CustomerWeeklyNotes } from '../../types/index.js';
-import { getAnthropic } from '../client.js';
+import { getAnthropic, getAnthropicModel } from '../client.js';
 import { formatGlossary } from '../../storage/context.js';
+import { parseJsonObjectFromText, withRetry } from '../utils.js';
 
 export async function compileWeeklyDraft(
   apiKey: string,
@@ -10,16 +11,19 @@ export async function compileWeeklyDraft(
   const anthropic = getAnthropic(apiKey);
   const prompt = buildDrafterPrompt(items, context);
 
-  const response = await anthropic.messages.create({
-    model: 'claude-haiku-4-5-20251001',
-    max_tokens: 4096,
-    messages: [
-      {
-        role: 'user',
-        content: prompt,
-      },
-    ],
-  });
+  const response = await withRetry(
+    () => anthropic.messages.create({
+      model: getAnthropicModel(),
+      max_tokens: 4096,
+      messages: [
+        {
+          role: 'user',
+          content: prompt,
+        },
+      ],
+    }),
+    { label: 'compileWeeklyDraft' }
+  );
 
   if (!response.content || response.content.length === 0) {
     throw new Error('Claude returned empty response for weekly draft');
@@ -126,12 +130,7 @@ Return JSON only:
 }
 
 function parseDrafterResponse(text: string): WeeklyDraftBundle {
-  const rawJson = extractJsonBlock(text);
-  if (!rawJson) {
-    throw new Error('No JSON found in drafter response');
-  }
-
-  const parsed = parseJsonWithRepairs(rawJson) as Partial<WeeklyDraftBundle>;
+  const parsed = parseJsonObjectFromText<Partial<WeeklyDraftBundle>>(text, 'weekly draft');
   if (!parsed.internal) {
     throw new Error('Draft response missing internal brief');
   }
@@ -181,16 +180,19 @@ RAW OUTPUT:
 ${rawResponse}
 \`\`\``;
 
-  const response = await anthropic.messages.create({
-    model: 'claude-haiku-4-5-20251001',
-    max_tokens: 4096,
-    messages: [
-      {
-        role: 'user',
-        content: repairPrompt,
-      },
-    ],
-  });
+  const response = await withRetry(
+    () => anthropic.messages.create({
+      model: getAnthropicModel(),
+      max_tokens: 4096,
+      messages: [
+        {
+          role: 'user',
+          content: repairPrompt,
+        },
+      ],
+    }),
+    { label: 'repairWeeklyDraftJson' }
+  );
 
   if (!response.content || response.content.length === 0) {
     throw new Error('Claude returned empty response for weekly draft JSON repair');
@@ -243,16 +245,19 @@ RAW OUTPUT:
 ${rawResponse}
 \`\`\``;
 
-  const response = await anthropic.messages.create({
-    model: 'claude-haiku-4-5-20251001',
-    max_tokens: 4096,
-    messages: [
-      {
-        role: 'user',
-        content: repairPrompt,
-      },
-    ],
-  });
+  const response = await withRetry(
+    () => anthropic.messages.create({
+      model: getAnthropicModel(),
+      max_tokens: 4096,
+      messages: [
+        {
+          role: 'user',
+          content: repairPrompt,
+        },
+      ],
+    }),
+    { label: 'repairWeeklyDraftJsonStrict' }
+  );
 
   if (!response.content || response.content.length === 0) {
     throw new Error('Claude returned empty response for weekly draft strict repair');
@@ -272,114 +277,4 @@ function buildEmptyCustomerNotes(): CustomerWeeklyNotes {
     improvements: [],
     fixes: [],
   };
-}
-
-function extractJsonBlock(text: string): string | null {
-  const fencedMatch = text.match(/```json\s*([\s\S]*?)\s*```/i);
-  if (fencedMatch) {
-    return fencedMatch[1].trim();
-  }
-
-  const start = text.indexOf('{');
-  const end = text.lastIndexOf('}');
-  if (start >= 0 && end > start) {
-    return text.slice(start, end + 1);
-  }
-
-  return null;
-}
-
-function parseJsonWithRepairs(raw: string): unknown {
-  try {
-    return JSON.parse(raw);
-  } catch {
-    const withoutTrailingCommas = raw.replace(/,\s*([}\]])/g, '$1');
-    try {
-      return JSON.parse(withoutTrailingCommas);
-    } catch (error) {
-      const sanitized = sanitizeJsonStringNewlines(withoutTrailingCommas);
-      const escaped = sanitizeJsonStringQuotes(sanitized);
-      try {
-        return JSON.parse(escaped);
-      } catch {
-        const preview = raw.length > 500 ? `${raw.slice(0, 500)}…` : raw;
-        throw new Error(`Failed to parse weekly draft JSON. Preview: ${preview}`);
-      }
-    }
-  }
-}
-
-function sanitizeJsonStringNewlines(raw: string): string {
-  let result = '';
-  let inString = false;
-  let escaped = false;
-
-  for (let i = 0; i < raw.length; i += 1) {
-    const ch = raw[i];
-
-    if (ch === '"' && !escaped) {
-      inString = !inString;
-      result += ch;
-      continue;
-    }
-
-    if (inString && (ch === '\n' || ch === '\r')) {
-      // Normalize any newline inside strings
-      result += '\\n';
-      continue;
-    }
-
-    if (ch === '\\' && !escaped) {
-      escaped = true;
-      result += ch;
-      continue;
-    }
-
-    escaped = false;
-    result += ch;
-  }
-
-  return result;
-}
-
-function sanitizeJsonStringQuotes(raw: string): string {
-  let result = '';
-  let inString = false;
-  let escaped = false;
-
-  for (let i = 0; i < raw.length; i += 1) {
-    const ch = raw[i];
-
-    if (ch === '"' && !escaped) {
-      if (inString) {
-        let j = i + 1;
-        while (j < raw.length && /\s/.test(raw[j])) {
-          j += 1;
-        }
-        const next = raw[j];
-        if (next === ',' || next === '}' || next === ']' || next === ':') {
-          inString = false;
-          result += ch;
-          continue;
-        }
-        result += '\\"';
-        continue;
-      } else {
-        inString = true;
-        result += ch;
-        continue;
-      }
-    }
-
-    if (ch === '\\' && inString && !escaped) {
-      escaped = true;
-      result += ch;
-      continue;
-    }
-
-    escaped = false;
-    result += ch;
-  }
-
-  return result;
 }

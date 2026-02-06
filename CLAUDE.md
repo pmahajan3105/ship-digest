@@ -33,10 +33,12 @@ A daily GTM-friendly Slack digest generator that summarizes merged PRs using Cla
 ```
 src/
 ├── index.ts          # Entry point, loads config from env
-├── pipeline.ts       # Main orchestration logic
+├── pipeline.ts       # RUN_MODE dispatcher
+├── pipeline_v2.ts    # v2 orchestration (daily/weekly/publish)
+├── pipeline/         # Pure helper logic (selection/filtering/scoring)
 ├── github/           # GitHub API - fetch releases and PRs
 ├── linear/           # Linear API - fetch linked issues
-├── llm/              # Claude integration - generate summaries + learn
+├── llm/              # Claude integration - multi-agent extraction/selection/drafting
 ├── slack/            # Slack webhook - post messages
 ├── storage/          # Turso DB + product context JSON
 └── types/            # TypeScript interfaces
@@ -46,13 +48,13 @@ src/
 
 | File | Purpose |
 |------|---------|
-| `src/pipeline.ts` | Main flow: fetch PRs → enrich → summarize → learn → post → save |
+| `src/pipeline.ts` | RUN_MODE dispatcher for v2 flows |
+| `src/pipeline_v2.ts` | Daily extraction, weekly triage, weekly publish |
+| `src/pipeline/helpers.ts` | Customer-facing filter and selection/scoring helpers |
 | `src/github/pulls.ts` | Fetch PRs merged to default branch |
-| `src/github/releases.ts` | Fetch GitHub releases (legacy, not primary) |
 | `src/linear/client.ts` | Fetch Linear issues by identifier (e.g., IRW-123) |
-| `src/llm/prompts.ts` | Claude system/user prompts with filtering rules |
-| `src/llm/summarizer.ts` | Calls Claude API, parses response |
-| `src/llm/learner.ts` | Extracts new glossary terms and modules |
+| `src/llm/agents/*.ts` | v2 agent prompts + parsing (extractor, learner, selector, clusterer, drafter, asker) |
+| `src/llm/utils.ts` | Shared LLM retry + JSON parsing/repair helpers |
 | `src/slack/blocks.ts` | Slack Block Kit message formatting |
 | `src/storage/db.ts` | Turso connection, queries, batch inserts |
 | `src/storage/context.ts` | Load/merge static and dynamic context |
@@ -82,6 +84,7 @@ npm run build        # Compile TypeScript
 npm run dev          # Run with tsx (development)
 npm start            # Run compiled JS (production)
 npm run typecheck    # Type check without emitting
+npm test             # Run unit tests (vitest)
 ```
 
 ## Testing Locally
@@ -112,28 +115,20 @@ Four tables in Turso:
 
 Schema auto-initializes on first run.
 
-## Pipeline Flow
+## Pipeline Flow (v2)
 
-1. Connect to Turso, init schema
-2. Fetch PRs merged to main in time window (default 24h)
-3. Group PRs by repo, extract Linear issue keys from PR titles/bodies
-4. Fetch linked Linear issues if `LINEAR_API_KEY` set
-5. Load product context (static from JSON + dynamic from DB)
-6. Detect modules from PR content
-7. Generate digest via Claude (filters out internal changes)
-8. If empty → exit without posting
-9. Post to Slack with Block Kit formatting
-10. Extract learnings (new terms/modules) from PRs
-11. Save digest and learnings to Turso
+1. `daily_v2`: fetch merged PRs, extract Ship Items, persist to Turso (silent by default)
+2. `weekly_v2`: load items in window, select top candidates, cluster modules, draft weekly brief, optionally post triage to Slack
+3. `publish_v2`: publish approved weekly brief to Slack and mark as published
 
 ## Important Behaviors
 
-- **Noise filtering**: Claude filters out internal PRs and returns empty arrays if nothing customer-facing. Pipeline skips Slack post if nothing significant.
-- **Linear integration**: Issue keys like `IRW-123` in PR titles/bodies are resolved to full Linear issue details.
-- **Dynamic learning**: Claude extracts new glossary terms and modules, saved to DB for future runs.
-- **Retry logic**: Claude and Slack calls retry 3x with exponential backoff.
+- **Noise filtering**: deterministic keyword filtering runs before extraction.
+- **Linear integration**: issue keys (prefix-filtered) are resolved to full Linear issue details.
+- **Dynamic learning**: daily learning agent extracts glossary/module hints into DB.
+- **Retry logic**: LLM calls retry with exponential backoff; Slack webhook posting retries 3x.
 - **Batch operations**: DB inserts are batched for efficiency.
-- **Dry run**: Set `DRY_RUN=true` to test without posting to Slack.
+- **Dry run**: set `DRY_RUN=true` to preview without posting.
 
 ## Prompt Filtering Rules
 
@@ -163,9 +158,10 @@ The prompt in `src/llm/prompts.ts` has explicit rules to filter internal changes
 
 ## Deployment
 
-Primary: GitHub Actions (`.github/workflows/daily-digest.yml`)
-- Runs weekdays at 5 PM UTC (9 AM PT)
-- Manual trigger via `workflow_dispatch`
+GitHub Actions:
+- `.github/workflows/daily-digest.yml` (daily silent extraction)
+- `.github/workflows/weekly-triage.yml` (weekly triage draft)
+- `.github/workflows/weekly-publish.yml` (manual publish by release id)
 
 Secrets needed in GitHub:
 - `GH_PAT`, `ANTHROPIC_API_KEY`, `SLACK_WEBHOOK_URL`

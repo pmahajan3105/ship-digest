@@ -11,6 +11,11 @@ export function getLinearClient(apiKey: string): LinearClient {
   return client;
 }
 
+export function resetLinearClient(): void {
+  client = null;
+  currentApiKey = null;
+}
+
 export interface LinearIssue {
   id: string;
   identifier: string; // e.g. ENG-123
@@ -112,12 +117,16 @@ export async function fetchLinearIssues(
 }
 
 export function extractIssueKeys(text: string): string[] {
-    if (!text) return [];
+  if (!text) return [];
 
-    // Matches common linear patterns like ENG-123, API-456
-    // Assumes keys are uppercase letters followed by a hyphen and numbers
-    const regex = /\b([A-Z]+-\d+)\b/g;
-    const matches = text.match(regex);
-    return matches ? matches : [];
+  const configuredPrefixes = (process.env.LINEAR_KEY_PREFIXES || '')
+    .split(',')
+    .map((prefix) => prefix.trim().toUpperCase())
+    .filter(Boolean);
+  const allowedPrefixes = configuredPrefixes.length > 0 ? configuredPrefixes : ['IRW', 'UIP'];
+
+  const escapedPrefixes = allowedPrefixes.map((prefix) => prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const regex = new RegExp(`\\b((?:${escapedPrefixes.join('|')})-\\d+)\\b`, 'g');
+  const matches = text.match(regex) || [];
+  return [...new Set(matches)];
 }
-

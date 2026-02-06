@@ -11,15 +11,25 @@ import type {
 } from '../types/index.js';
 
 let client: Client | null = null;
+let currentDbUrl: string | null = null;
+let currentAuthToken: string | null = null;
 
 export function getDb(url: string, authToken: string): Client {
-  if (!client) {
+  if (!client || currentDbUrl !== url || currentAuthToken !== authToken) {
     client = createClient({
       url,
       authToken,
     });
+    currentDbUrl = url;
+    currentAuthToken = authToken;
   }
   return client;
+}
+
+export function resetDbClient(): void {
+  client = null;
+  currentDbUrl = null;
+  currentAuthToken = null;
 }
 
 export async function initializeSchema(db: Client): Promise<void> {
@@ -293,21 +303,21 @@ export async function updateShipItem(
     args.push(value);
   };
 
-  if (updates.module) mapField('module', updates.module);
-  if (updates.category) mapField('category', updates.category);
-  if (updates.titleCustomer) mapField('title_customer', updates.titleCustomer);
-  if (updates.whatChanged) mapField('what_changed', updates.whatChanged);
-  if (updates.whyItMatters) mapField('why_it_matters', updates.whyItMatters);
-  if (updates.whoFor) mapField('who_for', updates.whoFor);
-  if (updates.talkTrack) mapField('talk_track', updates.talkTrack);
-  if (updates.mergedAt) mapField('merged_at', updates.mergedAt.toISOString());
+  if (updates.module !== undefined) mapField('module', updates.module);
+  if (updates.category !== undefined) mapField('category', updates.category);
+  if (updates.titleCustomer !== undefined) mapField('title_customer', updates.titleCustomer);
+  if (updates.whatChanged !== undefined) mapField('what_changed', updates.whatChanged);
+  if (updates.whyItMatters !== undefined) mapField('why_it_matters', updates.whyItMatters);
+  if (updates.whoFor !== undefined) mapField('who_for', updates.whoFor);
+  if (updates.talkTrack !== undefined) mapField('talk_track', updates.talkTrack);
+  if (updates.mergedAt !== undefined) mapField('merged_at', updates.mergedAt ? updates.mergedAt.toISOString() : null);
   if (updates.availability !== undefined) mapField('availability', updates.availability || null);
-  if (updates.evidenceLinks) mapField('evidence_json', JSON.stringify(updates.evidenceLinks));
+  if (updates.evidenceLinks !== undefined) mapField('evidence_json', JSON.stringify(updates.evidenceLinks));
   if (updates.confidence !== undefined) mapField('confidence', updates.confidence);
-  if (updates.missingFields) mapField('missing_fields', JSON.stringify(updates.missingFields));
-  if (updates.status) mapField('status', updates.status);
+  if (updates.missingFields !== undefined) mapField('missing_fields', JSON.stringify(updates.missingFields));
+  if (updates.status !== undefined) mapField('status', updates.status);
   if (updates.ownerPm !== undefined) mapField('owner_pm', updates.ownerPm || null);
-  if (updates.source) mapField('source_json', JSON.stringify(updates.source));
+  if (updates.source !== undefined) mapField('source_json', JSON.stringify(updates.source));
 
   if (fields.length === 0) return;
 
@@ -572,5 +582,7 @@ export function closeDb(): void {
   if (client) {
     client.close();
     client = null;
+    currentDbUrl = null;
+    currentAuthToken = null;
   }
 }

@@ -39,6 +39,7 @@ function loadConfig(): Config {
     tursoAuthToken: process.env.TURSO_AUTH_TOKEN!,
     slackBotToken: process.env.SLACK_BOT_TOKEN,
     shipApprovalsChannelId: process.env.SHIP_APPROVALS_CHANNEL_ID,
+    linearApiKey: process.env.LINEAR_API_KEY,
     runMode,
     weeklyWindowDays: parseInt(process.env.WEEKLY_WINDOW_DAYS || '7', 10),
     weeklyReleaseId: process.env.WEEKLY_RELEASE_ID,

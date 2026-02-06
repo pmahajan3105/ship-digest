@@ -1,5 +1,6 @@
 import type { ProductContext, ReleaseItem, ShipItemDraft } from '../../types/index.js';
-import { getAnthropic } from '../client.js';
+import { getAnthropic, getAnthropicModel } from '../client.js';
+import { extractJsonBlock, parseJsonWithRepairs, withRetry } from '../utils.js';
 
 interface ShipItemExtractionResponse {
   shipItems: ShipItemDraft[];
@@ -13,16 +14,19 @@ export async function extractShipItems(
   const anthropic = getAnthropic(apiKey);
   const prompt = buildShipItemExtractionPrompt(releases, context);
 
-  const response = await anthropic.messages.create({
-    model: 'claude-haiku-4-5-20251001',
-    max_tokens: 2048,
-    messages: [
-      {
-        role: 'user',
-        content: prompt,
-      },
-    ],
-  });
+  const response = await withRetry(
+    () => anthropic.messages.create({
+      model: getAnthropicModel(),
+      max_tokens: 2048,
+      messages: [
+        {
+          role: 'user',
+          content: prompt,
+        },
+      ],
+    }),
+    { label: 'extractShipItems' }
+  );
 
   if (!response.content || response.content.length === 0) {
     throw new Error('Claude returned empty response for Ship Item extraction');
@@ -226,7 +230,7 @@ function parseShipItemResponse(text: string): ShipItemDraft[] {
   }
 
   try {
-    const parsed = parseJsonWithRepairs(rawJson) as ShipItemExtractionResponse;
+    const parsed = parseJsonWithRepairs(rawJson, 'Ship Item extraction') as ShipItemExtractionResponse;
     if (!parsed.shipItems || !Array.isArray(parsed.shipItems)) {
       return [];
     }
@@ -276,16 +280,19 @@ RAW OUTPUT:
 ${rawResponse}
 \`\`\``;
 
-  const response = await anthropic.messages.create({
-    model: 'claude-haiku-4-5-20251001',
-    max_tokens: 2048,
-    messages: [
-      {
-        role: 'user',
-        content: repairPrompt,
-      },
-    ],
-  });
+  const response = await withRetry(
+    () => anthropic.messages.create({
+      model: getAnthropicModel(),
+      max_tokens: 2048,
+      messages: [
+        {
+          role: 'user',
+          content: repairPrompt,
+        },
+      ],
+    }),
+    { label: 'repairShipItemJson' }
+  );
 
   if (!response.content || response.content.length === 0) {
     throw new Error('Claude returned empty response for Ship Item JSON repair');
@@ -296,35 +303,6 @@ ${rawResponse}
   }
 
   return content.text;
-}
-
-function extractJsonBlock(text: string): string | null {
-  const fencedMatch = text.match(/```json\s*([\s\S]*?)\s*```/i);
-  if (fencedMatch) {
-    return fencedMatch[1].trim();
-  }
-
-  const start = text.indexOf('{');
-  const end = text.lastIndexOf('}');
-  if (start >= 0 && end > start) {
-    return text.slice(start, end + 1);
-  }
-
-  return null;
-}
-
-function parseJsonWithRepairs(raw: string): unknown {
-  try {
-    return JSON.parse(raw);
-  } catch {
-    const withoutTrailingCommas = raw.replace(/,\s*([}\]])/g, '$1');
-    try {
-      return JSON.parse(withoutTrailingCommas);
-    } catch (error) {
-      const preview = raw.length > 500 ? `${raw.slice(0, 500)}…` : raw;
-      throw new Error(`Failed to parse Ship Item JSON. Preview: ${preview}`);
-    }
-  }
 }
 
 function normalizeShipItemDrafts(items: ShipItemDraft[]): ShipItemDraft[] {

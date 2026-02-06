@@ -1,5 +1,6 @@
 import type { ShipItem, ProductContext } from '../../types/index.js';
-import { getAnthropic } from '../client.js';
+import { getAnthropic, getAnthropicModel } from '../client.js';
+import { parseJsonObjectFromText, withRetry } from '../utils.js';
 
 export interface ClusterResult {
   mappedItems: Array<{
@@ -18,16 +19,19 @@ export async function clusterShipItems(
   const anthropic = getAnthropic(apiKey);
   const prompt = buildClustererPrompt(items, context);
 
-  const response = await anthropic.messages.create({
-    model: 'claude-haiku-4-5-20251001',
-    max_tokens: 2048,
-    messages: [
-      {
-        role: 'user',
-        content: prompt,
-      },
-    ],
-  });
+  const response = await withRetry(
+    () => anthropic.messages.create({
+      model: getAnthropicModel(),
+      max_tokens: 2048,
+      messages: [
+        {
+          role: 'user',
+          content: prompt,
+        },
+      ],
+    }),
+    { label: 'clusterShipItems' }
+  );
 
   if (!response.content || response.content.length === 0) {
     throw new Error('Claude returned empty response for clustering');
@@ -95,13 +99,13 @@ Rules:
 }
 
 function parseClustererResponse(text: string): ClusterResult {
-  const jsonMatch = text.match(/\{[\s\S]*\}/);
-  if (!jsonMatch) {
-    throw new Error('No JSON found in clustering response');
+  try {
+    const parsed = parseJsonObjectFromText<ClusterResult>(text, 'clustering');
+    return {
+      mappedItems: Array.isArray(parsed.mappedItems) ? parsed.mappedItems : [],
+    };
+  } catch (error) {
+    console.warn('[v2] Failed to parse clustering response, defaulting to no mappings:', error);
+    return { mappedItems: [] };
   }
-
-  const parsed = JSON.parse(jsonMatch[0]) as ClusterResult;
-  return {
-    mappedItems: Array.isArray(parsed.mappedItems) ? parsed.mappedItems : [],
-  };
 }
